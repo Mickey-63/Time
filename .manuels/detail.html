@@ -10,7 +10,7 @@
   <div>
     <h1>GIOTimePRO<br><span class="rouge">Mode d’emploi</span></h1>
     <div class="sub">Le pointage du temps de travail par centre analytique, sur le téléphone.</div>
-    <div class="ver" style="margin-top:4pt">Version 13 du 30 novembre 2026 · GIOT Immobilier SA · Le résumé en une page s’appelle « GIOTimePRO pour les nuls ».</div>
+    <div class="ver" style="margin-top:4pt">Version 14 du 30 novembre 2026 · GIOT Immobilier SA · Le résumé en une page s’appelle « GIOTimePRO pour les nuls ».</div>
   </div>
   <div class="logo2"><img src="img/logo-giotimepro.png" alt="GIOTimePRO"></div>
 </div>
@@ -88,12 +88,12 @@
 <ul>
   <li><span class="btn c">Pause</span> : la pause ordinaire.</li>
   <li><span class="btn c">Midi</span> : le repas de midi.</li>
-  <li><span class="btn">Privé</span> : toute activité privée pendant la journée (téléphone personnel, démarche privée). Elle est comptée comme une pause et s’écrit « Privé » dans ton relevé et dans l’export.</li>
+  <li><span class="btn">Privé</span> : toute activité privée pendant la journée (téléphone personnel, démarche privée). <b>Ce temps n’est jamais payé.</b> Il s’écrit « Privé » dans ton relevé et dans l’export.</li>
 </ul>
 <p><b>Les activités privées se font en dehors du travail.</b> Elles sont exceptionnellement tolérées, à deux conditions : utiliser ton téléphone personnel en t’isolant dans un endroit tranquille, pour ne pas déranger tes collègues ; toucher <span class="btn">Privé</span> avant, puis <span class="btn">Reprendre</span> après. Une activité privée faite sur du temps pointé comme du travail, sans être indiquée, est une faute grave.</p>
 <p>Au retour, touche <span class="btn">Reprendre</span> : tu repars sur le même centre et le même lieu qu’avant la pause. Tu peux aussi reprendre sur un autre centre en touchant sa tuile.</p>
 <p><b>Le midi dure au moins 60 minutes et se prend entre 11 h et 14 h 30.</b> Pendant ton midi, l’écran indique l’heure à partir de laquelle tu peux reprendre sans rien perdre (chapitre 7).</p>
-<p><b>Les pauses de la journée comptent comme du temps de travail</b>, jusqu’à la durée fixée par la direction (30 minutes par jour : deux pauses de 15 minutes). Pointe-les quand même : c’est ce qui permet de les compter.</p>
+<p><b>Les pauses comptent comme du temps de travail, 15 minutes au plus par demi-journée travaillée</b> : 15 minutes le matin, 15 minutes l’après-midi, sans report de l’une à l’autre. Pointe-les quand même : c’est ce qui permet de les compter. Le temps « Privé », lui, n’est jamais compté.</p>
 <p>Si une pause dure longtemps, un rappel s’affiche. Il ne change jamais ton statut : c’est toujours toi qui reprends.</p>
 <h3>Café avant travail</h3>
 <p>Tu es arrivé mais tu ne travailles pas encore : touche <span class="btn c">Café avant travail</span>. Ce temps n’est compté ni comme travail ni comme pause. Touche ensuite « Commencer la journée ».</p>
@@ -158,7 +158,7 @@
   <li><b>Exception :</b> si la direction l’a prévue, un midi plus court est admis une fois par semaine sans retenue, à partir d’une durée minimale fixée dans les réglages.</li>
 </ul>
 <h3>Les pauses de la journée</h3>
-<p>Les pauses ordinaires (<span class="btn c">Pause</span>, <span class="btn">Privé</span>) <b>comptent comme du temps de travail</b>, jusqu’à 30 minutes par jour. Ce qui dépasse n’est pas compté, et le midi ne l’est jamais. L’onglet Journée l’indique sous « Travail retenu » : heures pointées, plus pauses comptées, moins midi non pris.</p>
+<p>Les pauses (<span class="btn c">Pause</span>) <b>comptent comme du temps de travail, 15 minutes au plus par demi-journée travaillée</b> : une pause commencée avant 13 h compte pour le matin, sinon pour l’après-midi. Ce qui dépasse n’est pas compté. Le midi et le temps <span class="btn">Privé</span> ne le sont jamais. L’onglet Journée l’indique sous « Travail retenu » : heures pointées, plus pauses comptées, moins midi non pris.</p>
 <h3>Les pauses légales</h3>
 <p>Le programme compare aussi ta journée aux pauses minimales prévues par la loi et <b>signale</b> ce qui manque dans l’onglet Journée, sans rien retirer.</p>
 <table>
@@ -245,7 +245,7 @@
 <h3>Onglet Réglages</h3>
 <ul>
   <li>Les <b>adresses à transmettre</b> : page de pointage et tableau d’équipe.</li>
-  <li>Les <b>règles</b>, en minutes : midi obligatoire, exception hebdomadaire (0 : aucune exception), rappels de pause et de midi, pauses comptées comme travail par jour (0 : aucune), et la date à partir de laquelle la retenue de midi s’applique. Ces deux rappels fixent aussi le moment où « Pause longue » apparaît au tableau d’équipe ; à 0, rien n’apparaît.</li>
+  <li>Les <b>règles</b>, en minutes : midi obligatoire, exception hebdomadaire (0 : aucune exception), rappels de pause et de midi, pauses comptées comme travail par jour (30 : 15 minutes au plus par demi-journée ; 0 : aucune), et la date à partir de laquelle la retenue de midi s’applique. Ces deux rappels fixent aussi le moment où « Pause longue » apparaît au tableau d’équipe ; à 0, rien n’apparaît.</li>
   <li>La <b>note de fin de travail</b> : une case l’active ou la coupe pour tout le monde. Pour corriger un code Devis, Régie ou Garantie avant l’export, ouvrez le pointage de l’employé, onglet Journée, bouton Note.</li>
   <li>Le <b>mot de passe</b> d’administration, et la déconnexion.</li>
 </ul>
@@ -263,7 +263,7 @@
 <div class="sec"><h3>Quelles données GIOTimePRO garde-t-il sur moi ?</h3><p>Tes heures et tes centres, rien d’autre : pas de géolocalisation. Le détail est dans le document « Confidentialité », sous Aide.</p></div>
 <div class="sec"><h3>L’adresse dont j’ai besoin n’est pas dans Bâtiments.</h3><p>Demande à la direction de la créer. Elle apparaît toute seule dans la liste, sans te reconnecter.</p></div>
 <div class="sec"><h3>Mon midi a duré 45 minutes. Que se passe-t-il ?</h3><p>Les 15 minutes qui manquent pour arriver à 60 sont retirées de tes heures du jour. Tes heures pointées ne sont pas modifiées ; la retenue apparaît dans l’onglet Journée.</p></div>
-<div class="sec"><h3>Mes pauses café sont-elles retirées de mes heures ?</h3><p>Non. Les pauses de la journée comptent comme du temps de travail, jusqu’à 30 minutes par jour. Seul le midi n’est pas compté.</p></div>
+<div class="sec"><h3>Mes pauses café sont-elles retirées de mes heures ?</h3><p>Non. Les pauses comptent comme du temps de travail, 15 minutes au plus par demi-journée travaillée. Le midi et le temps « Privé » ne sont pas comptés.</p></div>
 <div class="sec"><h3>Faut-il pointer chaque téléphone ou chaque e-mail ?</h3><p>Non. En dessous de 15 minutes, tout reste en Travail courant.</p></div>
 </body>
 </html>

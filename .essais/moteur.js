@@ -59,7 +59,7 @@ assert.equal(bj([W(D, '09:00'), F(D, '11:00'), W(D, '15:00'), F(D, '18:00')])[0]
 assert.deepEqual(bj([W(D, '20:00'), F('2026-12-02', '02:00')]).map(x => x.kind), ['libre', 'libre']);
 // 18. règle du midi à 0 : coupée
 assert.equal(bj([W(D, '08:00'), F(D, '17:00')], { min: 0 })[0].kind, 'libre');
-// 19. PAUSES COMPTÉES : deux pauses de 15 min comptent (30) ; 20 + 25 min : plafond de 30 ; plafond à 0 : rien ; le midi ne compte jamais
+// 19. PAUSES COMPTÉES : 15 min au plus par demi-journée ; deux pauses de 15 min comptent (30) ; 20 le matin + 25 l'après-midi : 15 + 15 ; plafond à 0 : rien ; le midi ne compte jamais
 r = bj([W(D, '08:00'), P(D, '09:30'), W(D, '09:45'), M(D, '12:00'), W(D, '13:00'), P(D, '15:30'), W(D, '15:45'), F(D, '17:00')]);
 assert.equal(min(r[0].payee), 30); assert.equal(min(r[0].travail), 450); assert.equal(min(r[0].retenu), 480); assert.equal(min(r[0].pauses), 90);
 r = bj([W(D, '08:00'), P(D, '09:30'), W(D, '09:50'), M(D, '12:00'), W(D, '13:00'), P(D, '15:30'), W(D, '15:55'), F(D, '17:00')]); assert.equal(min(r[0].payee), 30);
@@ -78,7 +78,7 @@ const wb = E.workbook({ people, dossiers, socs: { gi: { nom: 'GIOT Immobilier SA
 const det = wb.sheets[0].rows, ret = det.filter(r => r[8] && r[8].v === 'Retenue midi'), pay = det.filter(r => r[8] && r[8].v === 'Pauses comptées');
 assert.equal(ret.length, 2); assert.deepEqual(ret.map(r => r[10].v), [-15, -40]); assert.deepEqual(ret.map(r => r[9].v), ['−0:15', '−0:40']); assert.equal(det[1][11], 'Terminée');
 assert.equal(min(wb.totals.retenues), 55);
-assert.deepEqual(pay.map(r => [r[2], r[10].v]), [['Marc Modèle', 20], ['Anna Exemple', 15]]); assert.equal(min(wb.totals.payees), 35);
+assert.deepEqual(pay.map(r => [r[2], r[10].v]), [['Marc Modèle', 15], ['Anna Exemple', 15]]); assert.equal(min(wb.totals.payees), 30); // Marc : pause de 20 min le matin, 15 comptées
 // Marc (dispensé du midi) : aucune retenue malgré une journée sans midi, mais sa pause compte
 assert.equal(det.filter(r => r[2] === 'Marc Modèle' && r[8] && r[8].v === 'Retenue midi').length, 0);
 const pc = wb.sheets[2].rows; console.log(pc.map(r => r.map(c => c && typeof c === 'object' ? (typeof c.v === 'number' && c.v < 5 ? E.dur(c.v * E.DAY) : c.v) : c).join(' | ')).join('\n'));
@@ -162,7 +162,15 @@ console.log('classeur écrit,', det.length - 1, 'lignes');
               k(P(A, '10:30')), k(W(A, '10:45')), k(F(A, '12:00'))];
   w = E.workbook(m(pv), per, NOW);
   assert.deepEqual(w.sheets[0].rows.slice(1).map(r => typeof r[8] === 'string' ? r[8] : r[8].v), ['Travail', 'Privé', 'Travail', 'Privé', 'Travail', 'Pause', 'Travail', 'Pauses comptées']);
-  assert.equal(min(E.bilanJours(pv, NOW, { min: 60, payees: 30 })[0].payee), 30);
+  assert.equal(min(E.bilanJours(pv, NOW, { min: 60, payees: 30 })[0].payee), 15); // le temps Privé n'est jamais compté : seule la pause de 15 min l'est
+  // 5. pauses comptées par demi-journée : 15 min au plus le matin, 15 au plus l'après-midi ; rien ne se reporte d'une demi-journée à l'autre
+  const pj = l => min(E.bilanJours(l.map(k), NOW, { min: 60, payees: 30 })[0].payee);
+  assert.equal(pj([W(A, '08:00'), P(A, '09:30'), W(A, '09:55'), F(A, '12:00')]), 15);                                              // 25 min le matin : 15
+  assert.equal(pj([W(A, '08:00'), P(A, '09:00'), W(A, '09:10'), P(A, '10:30'), W(A, '10:40'), F(A, '12:00')]), 15);             // 10 + 10 le matin : 15
+  assert.equal(pj([W(A, '08:00'), P(A, '09:30'), W(A, '09:55'), M(A, '12:00'), W(A, '13:00'), F(A, '17:00')]), 15);             // 25 le matin, rien l'après-midi : 15, pas 25
+  assert.equal(pj([W(A, '08:00'), P(A, '09:30'), W(A, '09:40'), M(A, '12:00'), W(A, '13:00'), P(A, '15:00'), W(A, '15:20'), F(A, '17:00')]), 25); // 10 + 20 : 10 + 15
+  assert.equal(pj([W(A, '08:00'), k({ ts: T(A, '09:30'), t: 'pause', cat: 'pause', motif: 'Privé' }), W(A, '09:45'), F(A, '12:00')]), 0); // privé seul : rien
+  assert.equal(min(E.bilanJours([W(A, '08:00'), P(A, '09:30'), W(A, '09:45'), F(A, '12:00')].map(k), NOW, { min: 60, payees: 0 })[0].payee), 0);
   assert.equal(E.estPrive({ t: 'pause', cat: 'midi', motif: 'Privé' }), false);
   console.log('fin de journée oubliée, journée à vérifier, Privé : passé');
 }
