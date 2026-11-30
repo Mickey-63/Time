@@ -231,7 +231,7 @@
     if (manq.length) h += '<div class="note warn"><b>Note de fin de travail à écrire</b> pour ' + esc(dos(manq[0].d).nom) + (manq.length > 1 ? ' et ' + (manq.length - 1) + ' autre' + (manq.length > 2 ? 's' : '') : '') + '. <button class="btn sm" data-act="note" data-ev="' + esc(manq[0].carrier) + '">Écrire la note</button></div>';
     if (st.t === 'cafe') h += '<div class="note">Café avant travail : ce temps n’est compté ni comme travail ni comme pause. ' + (def ? 'Touche Commencer la journée ou un centre.' : 'Touche un centre pour commencer.') + '</div>';
     if (st.t === 'travail' && def && st.d === def) h += '<div class="mute small">Dès qu’une tâche dépasse 15 minutes, touche le centre concerné : le temps lui sera chargé.</div>';
-    if (st.t === 'travail' && (t - st.since > 11 * E.H)) h += '<div class="note warn"><b>Fin de journée oubliée ?</b> Touche Fin de journée, puis corrige l’heure réelle dans Journée. Rien n’est retiré automatiquement.</div>';
+    if (E.oubli(evs(), t)) h += '<div class="note warn"><b>Fin de journée oubliée ?</b> Ton dernier pointage date de plus de 11 heures. <button class="btn sm" data-act="oubli">Indiquer l’heure réelle</button></div>';
     h += '<div class="seg" role="group" aria-label="Lieu de travail"><button data-act="lieu" data-l="bureau" aria-pressed="' + (lieu === 'bureau') + '">' + ic('bureau') + 'Au bureau</button><button data-act="lieu" data-l="mission" aria-pressed="' + (lieu === 'mission') + '">' + ic('mission') + 'En déplacement</button></div>';
     if (!list.length) return h + '<div class="note">Aucun centre n’est encore créé pour ta société. L’administration les crée ; ils apparaissent ici tout seuls.</div>';
     var favs = S.favs || [];
@@ -263,7 +263,7 @@
   function cmdBar(st) {
     var b = function (act, icn, lab, cls) { return '<button data-act="' + act + '" class="' + (cls || '') + '">' + ic(icn) + '<span>' + lab + '</span></button>'; };
     var h = '<div class="cmd" role="group" aria-label="Commandes">';
-    if (st.t === 'travail') h += b('appel', 'tel', 'Appel privé') + b('pause', 'pause', 'Pause') + b('midi', 'midi', 'Midi') + b('fin', 'fin', 'Fin de journée');
+    if (st.t === 'travail') h += b('appel', 'tel', 'Privé') + b('pause', 'pause', 'Pause') + b('midi', 'midi', 'Midi') + b('fin', 'fin', 'Fin de journée');
     else if (st.t === 'absent') h += b('cafe', 'cafe', 'Café avant travail', 'wide');
     else h += b('fin', 'fin', 'Fin de journée', 'wide');
     if (batiments().length) h += b('bat', 'bureau', 'Bâtiments', 'main');
@@ -271,11 +271,13 @@
   }
   function evLabel(e) {
     if (e.t === 'travail') return 'Travail · ' + dos(e.d).nom + ' · ' + (e.lieu === 'mission' ? 'Déplacement' : 'Bureau');
-    if (e.t === 'pause') return e.cat === 'midi' ? 'Repas' : (e.motif && e.motif !== 'Pause' ? 'Pause · ' + e.motif : 'Pause');
+    if (e.t === 'pause') return e.cat === 'midi' ? 'Repas' : E.estPrive(e) ? 'Privé' : (e.motif && e.motif !== 'Pause' ? 'Pause · ' + e.motif : 'Pause');
     return e.t === 'cafe' ? 'Café avant travail (non compté)' : 'Fin de journée';
   }
   // Ce qu'une correction a remplacé : l'heure, le centre ou le lieu d'avant.
   function histTxt(h) {
+    // Fin de journée oubliée : l'heure a été indiquée après coup, à la réouverture.
+    if (h.old === h.at && h.motif === 'Fin de journée oubliée') return 'oubliée, heure indiquée le ' + E.frDate(E.dayKey(h.at)) + ' à ' + E.hhmm(h.at);
     var a = [];
     if (h.old !== h.neu) a.push(E.hhmm(h.old));
     if (h.d0) a.push(dos(h.d0).nom);
@@ -385,6 +387,20 @@
       }
       // Sur un bâtiment la note est obligatoire : pas de bouton Fermer. Le pointage, lui, est déjà enregistré.
       if (sn && sheet.oblig) return '<div class="veil"><div class="sheet" role="dialog" aria-modal="true">' + h + '</div></div>';
+    } else if (sheet.type === 'oubli') {
+      /* Fin de journée oubliée : la question est posée dès la réouverture, sans passer par l'onglet Journée.
+         Pas de bouton Fermer : soit on indique l'heure réelle, soit on dit que la journée continue. */
+      var ob = E.oubli(evs(), now());
+      if (ob) {
+        var oe = E.sortEvents(evs()).slice(-1)[0];
+        h += '<h2>Fin de journée oubliée ?</h2><div>Ton dernier pointage date du <b>' + E.frDate(E.dayKey(ob.since)) + ' à ' + E.hhmm(ob.since) + '</b> : ' + esc(evLabel(oe)) + '. Depuis, plus de 11 heures sans aucun geste.</div>' +
+          '<div class="mute">À quelle heure as-tu réellement arrêté ?</div>' +
+          '<div class="two"><label class="f" for="oubli-date">Date<input type="date" id="oubli-date" value="' + esc(sheet.dt || E.dayKey(ob.since)) + '"></label><label class="f" for="oubli-time">Heure de fin<input type="time" id="oubli-time" value="' + esc(sheet.tm || '') + '"></label></div>' +
+          '<div class="mute small">L’oubli et l’heure que tu indiques restent dans l’historique et dans l’export.</div>' +
+          (sheet.err ? '<div class="err" role="alert">' + esc(sheet.err) + '</div>' : '') +
+          '<button class="btn full" data-act="oubli-save">Enregistrer ma fin de journée</button><button class="btn ghost full" data-act="oubli-non">Non, ' + (ob.t === 'pause' ? 'je suis encore en pause' : 'je travaille encore') + '</button>';
+        return '<div class="veil"><div class="sheet" role="dialog" aria-modal="true">' + h + '</div></div>';
+      }
     } else if (sheet.type === 'corr') {
       var e = S.evs[sheet.ev];
       if (e) {
@@ -404,6 +420,20 @@
     return '<div class="veil" data-act="close-veil"><div class="sheet" role="dialog" aria-modal="true">' + h + '<button class="btn ghost full" data-act="close">Fermer</button></div></div>';
   }
 
+  /* ---------- fin de journée oubliée ---------- */
+  // Ouvre la question une fois par oubli ; « Non, je travaille encore » la referme pour ce pointage-là (S.oubliVu).
+  function verifOubli() {
+    var o = E.oubli(evs(), now());
+    if (sheet && sheet.type === 'oubli' && !o) sheet = null;
+    if (!sheet && o && S.oubliVu !== o.since) sheet = { type: 'oubli' };
+  }
+  function oubliLire() {
+    if (!sheet || sheet.type !== 'oubli') return;
+    var a = document.getElementById('oubli-date'), b = document.getElementById('oubli-time');
+    if (a) sheet.dt = a.value;
+    if (b) sheet.tm = b.value;
+  }
+
   /* ---------- rendu ---------- */
   var pendingRender = false;
   function typing() { var a = document.activeElement; return a && root.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName); }
@@ -413,6 +443,7 @@
     var m = document.getElementById('main'), sc = m ? m.scrollTop : 0;
     var pin = document.getElementById('lg-pin'), pv = pin ? pin.value : '', sel = document.getElementById('lg-pid'), sv = sel ? sel.value : '';
     root.className = 'app';
+    if (S.token && S.me) verifOubli();
     if (!S.token) root.innerHTML = vLogin();
     else if (!S.me) root.innerHTML = '<div class="login">' + LOGO + '<h1>Pointage</h1><div class="mute">' + (netErr ? 'Serveur injoignable. Nouvel essai automatique…' : 'Chargement…') + '</div></div>';
     else root.innerHTML = vApp() + vSheet() + (toastMsg ? '<div class="toast" role="status"><span>' + esc(toastMsg.text) + '</span></div>' : '');
@@ -500,7 +531,7 @@
     'bat-pick': function (ds) { var l = evs(); sheet = null; doAct({ type: 'dossier', d: ds.d, lieu: lieuChoisi(E.statusOf(l), E.ctxOf(l)) }); render(true); return false; },
     dossier: function (ds) { var l = evs(); doAct({ type: 'dossier', d: ds.d, lieu: lieuChoisi(E.statusOf(l), E.ctxOf(l)) }); return false; },
     reprendre: function () { doAct({ type: 'reprendre' }); return false; },
-    appel: function () { doAct({ type: 'pause', motif: 'Appel privé' }); return false; },
+    appel: function () { doAct({ type: 'pause', motif: 'Privé' }); return false; },
     pause: function () { doAct({ type: 'pause', motif: 'Pause' }); return false; },
     midi: function () { doAct({ type: 'pause', cat: 'midi', motif: 'Midi' }); return false; },
     cafe: function () { doAct({ type: 'cafe' }); return false; },
@@ -520,6 +551,23 @@
     fav: function (ds) { var f = S.favs || (S.favs = []), i = f.indexOf(ds.d); if (i >= 0) f.splice(i, 1); else f.push(ds.d); },
     jour: function (ds) { var today = E.dayKey(now()), n = E.addDays(S.jour || today, +ds.n); S.jour = n >= today ? null : n; },
     corriger: function (ds) { sheet = { type: 'corr', ev: ds.ev }; },
+    oubli: function () { delete S.oubliVu; sheet = { type: 'oubli' }; },
+    'oubli-non': function () { var o = E.oubli(evs(), now()); if (o) S.oubliVu = o.since; sheet = null; },
+    'oubli-save': function () {
+      oubliLire();
+      var t = now(), o = E.oubli(evs(), t);
+      if (!o) { sheet = null; return; }
+      if (!sheet.dt || !sheet.tm) { sheet.err = 'Indique l’heure à laquelle tu as arrêté.'; return; }
+      var ts = E.atTime(sheet.dt, sheet.tm);
+      if (!(ts > o.since)) { sheet.err = 'L’heure de fin doit venir après ton dernier pointage (' + E.frDate(E.dayKey(o.since)) + ' à ' + E.hhmm(o.since) + ').'; return; }
+      if (ts > t) { sheet.err = 'L’heure proposée est dans le futur.'; return; }
+      // Une fin de journée datée de l'heure réelle ; l'historique garde l'instant de la saisie et la raison (colonne Corrigé de l'export).
+      var ev = { id: uid(), pid: S.me.id, seq: ++S.seq, rev: 0, ts: ts, t: 'fin', hist: [{ old: t, neu: ts, at: t, motif: 'Fin de journée oubliée' }] };
+      S.evs[ev.id] = ev; touch(ev.id); delete S.oubliVu;
+      var n = aNoter()[0];
+      sheet = n ? { type: 'note', ev: n.carrier, oblig: true } : null;
+      toast('Fin de journée enregistrée : ' + E.frDate(E.dayKey(ts)) + ' à ' + E.hhmm(ts) + '.');
+    },
     'corr-lieu': function (ds) { corrLire(); sheet.l = ds.l; },
     'corr-send': function () {
       corrLire();
@@ -569,8 +617,9 @@
   });
   root.addEventListener('input', function (ev) { if (ev.target.id === 'q-bat') { if (sheet) sheet.q = ev.target.value; filterBat(ev.target.value); }
     if (ev.target.id === 'note-txt' && sheet) sheet.txt = ev.target.value;
-    if (/^corr-/.test(ev.target.id)) corrLire(); });
-  root.addEventListener('change', function (ev) { if (/^corr-/.test(ev.target.id)) corrLire(); });
+    if (/^corr-/.test(ev.target.id)) corrLire();
+    if (/^oubli-/.test(ev.target.id)) oubliLire(); });
+  root.addEventListener('change', function (ev) { if (/^corr-/.test(ev.target.id)) corrLire(); if (/^oubli-/.test(ev.target.id)) oubliLire(); });
   root.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && ev.target.id === 'lg-pin') { ev.preventDefault(); login(); } });
   root.addEventListener('focusout', function () { setTimeout(function () { if (pendingRender) render(); }, 50); });
   window.addEventListener('online', function () { online = true; sync(); render(); });

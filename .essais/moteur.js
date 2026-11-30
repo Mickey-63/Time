@@ -116,3 +116,53 @@ console.log('classeur écrit,', det.length - 1, 'lignes');
   assert.equal(E.statusOf(ev.slice(0, 2)).d, 'c2');
   console.log('pointages de moins de 20 secondes : passé');
 }
+
+// Fin de journée oubliée, journée à vérifier, bouton Privé (30 novembre 2026)
+{
+  let q = 0;
+  const k = o => Object.assign({ id: 'o' + (++q), pid: 'p7', seq: q, rev: 0 }, o);
+  const A = '2026-11-24', B = '2026-11-25', C = '2026-11-26', V = '2026-11-27', L = '2026-11-30'; // mardi, mercredi, jeudi, vendredi, lundi
+  const dos = Object.assign({ c3: { id: 'c3', nom: 'Véhicules', code: '', soc: 'gi', commun: true, actif: true } }, dossiers);
+  const m = ev => ({ people: [{ id: 'p7', prenom: 'Paul', nom: 'Partiel', socs: ['gi'], midi: true }], dossiers: dos, socs: { gi: { nom: 'GIOT Immobilier SA' } }, evs: () => ev, absences: [], regles: { midiMin: 60, midiEx: 30, midiDepuis: C, pausesPayees: 30 } });
+  const NOW = T(L, '10:54'), per = { from: '2026-11-01', to: '2026-11-30' };
+  // Temps partiel, relevé réel anonymisé : mardi sans fin de journée (fermé mercredi 06:58), jeudi matin puis « Véhicules » touché à 12:06 au lieu de la fin (fermé vendredi 08:05)
+  const brut = [k(W(A, '08:00')), k(F(B, '06:58')), k(W(B, '08:00', 'c2')), k(W(B, '08:08')), k(F(B, '12:02')),
+                k(W(C, '07:43')), k(W(C, '12:06', 'c3')), k(F(V, '08:05')), k(W(L, '07:51'))];
+  // 1. oubli : détecté tant que le dernier pointage n'est pas une fin et date de plus de 11 h
+  assert.equal(E.oubli(brut.slice(0, 1), T(A, '18:59')), null);                       // 10 h 59 : rien
+  assert.deepEqual(E.oubli(brut.slice(0, 1), T(A, '19:01')), { t: 'travail', since: T(A, '08:00'), d: 'c1' });
+  assert.equal(E.oubli(brut.slice(0, 2), NOW), null);                                 // fin pointée : rien
+  assert.equal(E.oubli(brut, NOW), null);                                             // journée en cours depuis 3 h : rien
+  assert.equal(E.oubli([k(W(A, '08:00')), k(M(A, '12:00'))], T(B, '07:00')).t, 'pause'); // reprise oubliée
+  assert.equal(E.oubli([], NOW), null);
+  // 2. journée à vérifier : aucune retenue de midi, remarque dans la feuille Par collaborateur
+  let b = E.bilanJours(brut, NOW, { min: 60, exMin: 30, depuis: C, payees: 30 });
+  assert.deepEqual(b.map(j => [j.date, j.averifier, min(j.manque)]), [[A, true, 0], [B, true, 0], [C, true, 0], [V, true, 0], [L, false, 0]]);
+  let w = E.workbook(m(brut), per, NOW);
+  assert.equal(w.sheets[0].rows.filter(r => r[8] && r[8].v === 'Retenue midi').length, 0, 'plus de retenue sur une journée à vérifier');
+  assert.equal(min(w.totals.retenues), 0);
+  assert.equal(w.sheets[0].rows.filter(r => r[11] === 'À vérifier').length, 4);
+  assert.equal(w.sheets[2].rows.filter(r => /^À vérifier/.test(r[8])).length, 4);
+  // 3. l'employé indique l'heure réelle à la réouverture (fin datée de l'heure réelle, avec historique) : tout rentre dans l'ordre
+  const fin = (d, hm, saisie) => k({ ts: T(d, hm), t: 'fin', hist: [{ old: saisie, neu: T(d, hm), at: saisie, motif: 'Fin de journée oubliée' }] });
+  const juste = [k(W(A, '08:00')), fin(A, '16:30', T(B, '06:58')), k(W(B, '08:00', 'c2')), k(W(B, '08:08')), k(F(B, '12:02')),
+                 k(W(C, '07:43')), fin(C, '12:06', T(V, '08:05')), k(W(L, '07:51'))];
+  b = E.bilanJours(juste, NOW, { min: 60, exMin: 30, depuis: C, payees: 30 });
+  assert.deepEqual(b.map(j => [j.date, j.averifier, j.kind, min(j.travail)]), [[A, false, 'libre', 510], [B, false, 'libre', 242], [C, false, 'libre', 263], [L, false, 'libre', 183]]);
+  w = E.workbook(m(juste), per, NOW);
+  const dl = w.sheets[0].rows.slice(1);
+  assert.equal(dl.filter(r => r[11] === 'À vérifier').length, 0);
+  assert.equal(dl.filter(r => r[12] === 'Oui').length, 2, 'les deux fins indiquées après coup portent « Corrigé : Oui »');
+  assert.equal(min(w.totals.parCollab), 510 + 242 + 263 + 183);
+  // la règle du midi s'applique de nouveau dès que l'heure est corrigée : journée entière sans midi, 60 min retenues
+  b = E.bilanJours(juste, NOW, { min: 60, exMin: 0, payees: 30 });
+  assert.deepEqual([b[0].kind, min(b[0].manque), min(b[0].retenu)], ['retenue', 60, 450]);
+  // 4. bouton Privé : même mécanique qu'une pause (comptée dans le plafond), mais écrit « Privé » dans l'export ; l'ancien « Appel privé » aussi
+  const pv = [k(W(A, '08:00')), k({ ts: T(A, '09:00'), t: 'pause', cat: 'pause', motif: 'Privé' }), k(W(A, '09:10')), k({ ts: T(A, '10:00'), t: 'pause', cat: 'pause', motif: 'Appel privé' }), k(W(A, '10:05')),
+              k(P(A, '10:30')), k(W(A, '10:45')), k(F(A, '12:00'))];
+  w = E.workbook(m(pv), per, NOW);
+  assert.deepEqual(w.sheets[0].rows.slice(1).map(r => typeof r[8] === 'string' ? r[8] : r[8].v), ['Travail', 'Privé', 'Travail', 'Privé', 'Travail', 'Pause', 'Travail', 'Pauses comptées']);
+  assert.equal(min(E.bilanJours(pv, NOW, { min: 60, payees: 30 })[0].payee), 30);
+  assert.equal(E.estPrive({ t: 'pause', cat: 'midi', motif: 'Privé' }), false);
+  console.log('fin de journée oubliée, journée à vérifier, Privé : passé');
+}

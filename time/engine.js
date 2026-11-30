@@ -62,6 +62,8 @@
      notes, export) ; l'état précédent se prolonge jusqu'au pointage suivant. Rien n'est effacé : l'écriture brute reste
      enregistrée, et le dernier pointage, que rien ne remplace, compte toujours. */
   var STABLE = 20 * 1000;
+  // Plus de 11 heures sur une même écriture, sans aucun geste : fin de journée (ou reprise) très probablement oubliée.
+  var LONG = 11 * H;
   function retenus(evs) {
     var s = sortEvents(evs);
     return s.filter(function (e, i) { return !(s[i + 1] && s[i + 1].ts - e.ts < STABLE); });
@@ -74,7 +76,7 @@
       var end = n ? n.ts : Math.max(now, e.ts);
       out.push({
         pid: e.pid, evId: e.id, endEvId: n ? n.id : null, start: e.ts, end: end, open: !n,
-        t: e.t, d: e.d || null, lieu: e.lieu || null, cat: e.cat || null,
+        t: e.t, d: e.d || null, lieu: e.lieu || null, cat: e.cat || null, motif: e.motif || null,
         corr: !!(e.hist && e.hist.length) || !!(n && n.hist && n.hist.length)
       });
     }
@@ -118,6 +120,16 @@
     return out;
   }
   var CODES = { D: 'Devis', R: 'Régie', G: 'Garantie' };
+  /* Fin de journée oubliée : le dernier pointage n'est pas une fin de journée et date de plus de 11 heures.
+     Renvoie { t, since, d } ou null. L'employé indique alors l'heure réelle de sa fin de journée (feuille « oubli » de app.js). */
+  function oubli(evs, now) {
+    var s = sortEvents(evs), e = s[s.length - 1];
+    if (!e || (e.t !== 'travail' && e.t !== 'pause') || now - e.ts <= LONG) return null;
+    return { t: e.t, since: e.ts, d: e.d || null };
+  }
+  /* Pause privée (bouton Privé, anciennement « Appel privé ») : une activité privée déclarée pendant la journée.
+     Même mécanique qu'une pause ; l'export l'écrit « Privé » au lieu de « Pause ». */
+  function estPrive(x) { return x.t === 'pause' && x.cat !== 'midi' && /priv/i.test(x.motif || ''); }
   function statusOf(evs) {
     var s = sortEvents(evs), e = s[s.length - 1];
     if (!e || e.t === 'fin') return { code: 'absent', t: 'absent', since: e ? e.ts : null };
@@ -141,7 +153,7 @@
       if (cur.t !== 'travail' || cur.lieu === a.lieu) return { ev: null, ctx: ctx };
       return { ev: ev({ t: 'travail', d: cur.d, lieu: a.lieu }), ctx: null };
     }
-    if (a.type === 'pause') { // appel privé, pause, midi : même mécanique
+    if (a.type === 'pause') { // privé, pause, midi : même mécanique
       if (cur.t !== 'travail') return { ev: null, ctx: ctx };
       return { ev: ev({ t: 'pause', cat: a.cat === 'midi' ? 'midi' : 'pause', motif: a.motif || 'Pause' }), ctx: { d: cur.d, lieu: cur.lieu, motif: a.motif || 'Pause' } };
     }
@@ -195,27 +207,33 @@
      Ce qui manque est retenu sur les heures de la journée. Une fois par semaine (lundi–dimanche), un midi d'au moins
      rule.exMin minutes est admis sans retenue (0 : pas d'exception). rule.depuis (AAAA-MM-JJ) : premier jour d'application.
 
-     Pauses comptées. Les autres pauses de la journée (bouton Pause, appel privé) comptent comme temps de travail, jusqu'à
+     Pauses comptées. Les autres pauses de la journée (boutons Pause et Privé) comptent comme temps de travail, jusqu'à
      rule.payees minutes par jour (0 : aucune). L'interruption qui sert de midi n'en fait jamais partie.
 
-     Renvoie une ligne par jour travaillé : { date, travail, pauses, payee, concerne, pris, du, manque, retenu (ms), open,
+     Journée à vérifier. Une journée qui porte une écriture de plus de 11 heures sans aucun geste (fin de journée ou reprise
+     oubliée) n'est pas contrôlée pour le midi tant que l'heure réelle n'est pas corrigée : ses heures ne sont pas fiables,
+     et un matin seul passerait à tort pour une journée entière. averifier = true, aucune retenue.
+
+     Renvoie une ligne par jour travaillé : { date, travail, pauses, payee, concerne, averifier, pris, du, manque, retenu (ms), open,
      kind : 'libre' (midi non exigé ce jour-là) | 'ok' | 'exception' | 'retenue' }, retenu = travail + payee − manque. */
   var MIDI = { matin: '12:00', aprem: '14:00', de: '11:00', a: '14:30' };
   function bilanJours(evs, now, rule) {
     rule = rule || {};
     var du = Math.max(0, +rule.min || 0) * MIN, ex = Math.max(0, +rule.exMin || 0) * MIN, cap = Math.max(0, +rule.payees || 0) * MIN;
-    var parJour = {}, out = [], used = {};
+    var parJour = {}, out = [], used = {}, longs = {};
+    segments(evs, now).forEach(function (g) { if (g.end - g.start > LONG) longs[g.evId] = true; });
     piecesMin(evs, now).forEach(function (p) { if (p.t !== 'cafe') (parJour[p.date] || (parJour[p.date] = [])).push(p); });
     Object.keys(parJour).sort().forEach(function (date) {
       var ps = parJour[date].sort(function (x, y) { return x.start - y.start; });
       var w = ps.filter(function (p) { return p.t === 'travail'; });
       if (!w.length) return;
       var last = ps[ps.length - 1], open = !!last.open, fin = w[w.length - 1].end;
-      var o = { date: date, travail: 0, pauses: 0, payee: 0, concerne: false, pris: 0, du: du, manque: 0, kind: 'libre', open: open };
+      var o = { date: date, travail: 0, pauses: 0, payee: 0, concerne: false, averifier: false, pris: 0, du: du, manque: 0, kind: 'libre', open: open };
+      ps.forEach(function (p) { if (longs[p.evId]) o.averifier = true; });
       ps.forEach(function (p) { if (p.t === 'travail') o.travail += p.end - p.start; else o.pauses += p.end - p.start; });
       // Midi : la journée n'est concernée que si l'on a travaillé avant midi et encore après 14 h.
       var g0 = 0, g1 = 0; // l'interruption qui sert de midi
-      o.concerne = !!du && !(rule.depuis && date < rule.depuis) && w[0].start < atTime(date, MIDI.matin) && fin > atTime(date, MIDI.aprem);
+      o.concerne = !!du && !o.averifier && !(rule.depuis && date < rule.depuis) && w[0].start < atTime(date, MIDI.matin) && fin > atTime(date, MIDI.aprem);
       if (o.concerne) {
         var de = atTime(date, MIDI.de), a = atTime(date, MIDI.a);
         var essai = function (x0, x1) { var dans = Math.min(x1, a) - Math.max(x0, de); if (dans > o.pris) { o.pris = dans; g0 = x0; g1 = x1; } };
@@ -379,9 +397,8 @@
       var nom = p.prenom + ' ' + p.nom, socs = p.socs || [];
       var parEv = {}; // écriture → son intervention (code et note)
       sessions(m.evs(p.id)).forEach(function (se) { se.ids.forEach(function (id) { parEv[id] = se; }); });
-      // Plus de 11 h sur une même écriture, sans aucun geste : fin de journée (ou reprise) très probablement oubliée.
       var longue = {};
-      segments(m.evs(p.id), now).forEach(function (g) { if (g.end - g.start > 11 * H) longue[g.evId] = true; });
+      segments(m.evs(p.id), now).forEach(function (g) { if (g.end - g.start > LONG) longue[g.evId] = true; });
       function jour(date) { var kc = nom + '|' + p.id + '|' + date; return parC[kc] || (parC[kc] = { nom: nom, date: date, travail: 0, pause: 0, bilan: null }); }
       piecesMin(m.evs(p.id), now).forEach(function (x) {
         if (x.t === 'cafe') return; // avant le pointage de début : ni travail ni pause
@@ -404,7 +421,7 @@
           { v: excelDate(x.date), s: S.date }, socNom(soc), nom, d ? d.nom : '—', d ? (d.code || '') : '',
           x.t === 'travail' ? (x.lieu === 'mission' ? 'Déplacement' : 'Bureau') : '—',
           { v: excelSerial(x.start), s: S.time }, { v: excelSerial(x.end), s: S.time },
-          x.t === 'travail' ? 'Travail' : (x.cat === 'midi' ? 'Repas' : 'Pause'),
+          x.t === 'travail' ? 'Travail' : (x.cat === 'midi' ? 'Repas' : estPrive(x) ? 'Privé' : 'Pause'),
           { v: ms / DAY, s: S.hm }, { v: ms / MIN, s: S.ent }, longue[x.evId] ? 'À vérifier' : x.open ? 'Provisoire' : 'Terminée', x.corr ? 'Oui' : '',
           // code d'intervention : sur toutes les lignes de l'intervention dès qu'elle est notée ; note : sur sa dernière écriture
           se && (se.ci || se.note) && d && !d.commun ? (CODES[se.ci] || CODES.D) : '',
@@ -455,7 +472,7 @@
       tn += c.travail; pn += c.pause; rn += r; yn += y; totT += c.travail; totP += c.pause; totR += r; totY += y;
       sc.push([c.nom, { v: excelDate(c.date), s: S.date }, { v: c.travail / DAY, s: S.dur }, { v: c.pause / DAY, s: S.dur }, y ? { v: y / DAY, s: S.dur } : '',
         midi ? { v: j.pris / DAY, s: S.dur } : '', r ? { v: r / DAY, s: S.dur } : '', { v: net(c.travail, y, r), s: S.dur },
-        !midi ? '' : j.kind === 'exception' ? 'Midi court : exception hebdomadaire, rien de retiré' : r ? (j.pris ? 'Midi de ' + mn(j.pris) + ' min : ' : 'Aucune pause de midi : ') + mn(r) + ' min retirées' : '']);
+        j && j.averifier ? 'À vérifier : plus de 11 h sans pointage, fin de journée ou reprise oubliée' : !midi ? '' : j.kind === 'exception' ? 'Midi court : exception hebdomadaire, rien de retiré' : r ? (j.pris ? 'Midi de ' + mn(j.pris) + ' min : ' : 'Aucune pause de midi : ') + mn(r) + ' min retirées' : '']);
     });
     closeN();
     sc.push([{ v: 'Total général', s: S.b }, '', { v: totT / DAY, s: S.bdur }, { v: totP / DAY, s: S.bdur }, { v: totY / DAY, s: S.bdur }, '', { v: totR / DAY, s: S.bdur }, { v: net(totT, totY, totR), s: S.bdur }, '']);
@@ -478,7 +495,7 @@
     weekKey: weekKey, hhmm: hhmm, atTime: atTime, excelSerial: excelSerial, excelDate: excelDate, dur: dur, frDate: frDate, pad: pad,
     sortEvents: sortEvents, retenus: retenus, STABLE: STABLE, segments: segments, splitByDay: splitByDay, pieces: pieces, statusOf: statusOf, act: act,
     totals: totals, legalCheck: legalCheck, bilanJours: bilanJours, MIDI: MIDI, rkey: rkey, interventions: interventions,
-    minute: minute, aLaMinute: aLaMinute, piecesMin: piecesMin, montants: montants, refRapport: refRapport, transmettre: transmettre, canMove: canMove, ctxOf: ctxOf, workbook: workbook, centresSheet: centresSheet, sessions: sessions, CODES: CODES,
+    minute: minute, aLaMinute: aLaMinute, piecesMin: piecesMin, montants: montants, refRapport: refRapport, transmettre: transmettre, canMove: canMove, ctxOf: ctxOf, workbook: workbook, centresSheet: centresSheet, sessions: sessions, CODES: CODES, LONG: LONG, oubli: oubli, estPrive: estPrive,
     ABS: ABS, joursAbs: joursAbs, feriesDe: feriesDe, absLignes: absLignes
   };
 })(typeof window !== 'undefined' ? window : globalThis);
