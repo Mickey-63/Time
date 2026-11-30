@@ -207,10 +207,10 @@
      Ce qui manque est retenu sur les heures de la journée. Une fois par semaine (lundi–dimanche), un midi d'au moins
      rule.exMin minutes est admis sans retenue (0 : pas d'exception). rule.depuis (AAAA-MM-JJ) : premier jour d'application.
 
-     Pauses comptées. Seules les pauses ordinaires (bouton Pause) comptent comme temps de travail, par demi-journée :
-     rule.payees minutes par jour, soit la moitié au plus le matin et la moitié au plus l'après-midi (30 par jour :
-     15 minutes par demi-journée ; 0 : aucune). Une pause commencée avant 13 h compte pour le matin, sinon pour
-     l'après-midi. Le temps Privé (bouton Privé) n'est jamais compté, ni l'interruption qui sert de midi.
+     Pauses comptées. Seules les pauses ordinaires (bouton Pause) comptent comme temps de travail, selon le droit du jour :
+     rule.payees minutes pour une journée entière (du travail avant 12 h et encore après 14 h), la moitié pour une
+     demi-journée (30 : 30 minutes pour une journée, 15 pour une demi-journée ; 0 : aucune). Elles se prennent quand on veut
+     dans la journée. Tout le reste est décompté : le surplus, le temps Privé (bouton Privé), l'interruption qui sert de midi.
 
      Journée à vérifier. Une journée qui porte une écriture de plus de 11 heures sans aucun geste (fin de journée ou reprise
      oubliée) n'est pas contrôlée pour le midi tant que l'heure réelle n'est pas corrigée : ses heures ne sont pas fiables,
@@ -219,7 +219,6 @@
      Renvoie une ligne par jour travaillé : { date, travail, pauses, payee, concerne, averifier, pris, du, manque, retenu (ms), open,
      kind : 'libre' (midi non exigé ce jour-là) | 'ok' | 'exception' | 'retenue' }, retenu = travail + payee − manque. */
   var MIDI = { matin: '12:00', aprem: '14:00', de: '11:00', a: '14:30' };
-  var DEMI = '13:00'; // une pause commencée avant 13 h appartient à la demi-journée du matin
   function bilanJours(evs, now, rule) {
     rule = rule || {};
     var du = Math.max(0, +rule.min || 0) * MIN, ex = Math.max(0, +rule.exMin || 0) * MIN, cap = Math.max(0, +rule.payees || 0) * MIN;
@@ -251,12 +250,9 @@
       }
       // Pauses comptées comme travail : les pauses ordinaires hors du midi, plafonnées par jour.
       if (cap) {
-        var demi = cap / 2, coupe = atTime(date, DEMI), matin = 0, aprem = 0;
-        ps.forEach(function (p) {
-          if (p.t !== 'pause' || p.cat === 'midi' || estPrive(p) || (p.start >= g0 && p.end <= g1)) return;
-          if (p.start < coupe) matin += p.end - p.start; else aprem += p.end - p.start;
-        });
-        o.payee = Math.min(matin, demi) + Math.min(aprem, demi);
+        var entiere = w[0].start < atTime(date, MIDI.matin) && fin > atTime(date, MIDI.aprem), somme = 0;
+        ps.forEach(function (p) { if (p.t === 'pause' && p.cat !== 'midi' && !estPrive(p) && !(p.start >= g0 && p.end <= g1)) somme += p.end - p.start; });
+        o.payee = Math.min(somme, entiere ? cap : cap / 2);
       }
       o.retenu = Math.max(0, o.travail + o.payee - o.manque);
       out.push(o);
@@ -445,7 +441,7 @@
           ligne(j.date, nom, 8e15, [
             { v: excelDate(j.date), s: S.date }, soc1, nom, 'Pauses de la journée', '', '—', '', '',
             { v: 'Pauses comptées', s: S.b }, { v: j.payee / DAY, s: S.bhm }, { v: mn(j.payee), s: S.b }, etat, '', '',
-            mn(j.payee) + ' min de pause comptées comme temps de travail' + (R.pausesPayees ? ' (' + Math.round(R.pausesPayees / 2) + ' min par demi-journée au plus ; le temps Privé n’est jamais compté)' : '')
+            mn(j.payee) + ' min de pause comptées comme temps de travail' + (R.pausesPayees ? ' (' + Math.round(R.pausesPayees / 2) + ' min par demi-journée travaillée ; le temps Privé n’est jamais compté)' : '')
           ]);
         }
         if (!j.manque) return;

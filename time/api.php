@@ -67,7 +67,7 @@ function cfg(): array {
   ];
   $c['regles'] += ['note' => false, 'noteDepuis' => 0]; // note de fin de travail : désactivée tant que l'administration ne l'active pas
   $c['regles'] += ['midiDepuis' => '']; // premier jour où le midi trop court est retenu sur les heures (AAAA-MM-JJ) ; vide : depuis toujours
-  $c['regles'] += ['pausesPayees' => 30]; // pauses comptées comme temps de travail : minutes par jour, la moitié au plus par demi-journée (30 : 15 min le matin, 15 l'après-midi) ; le temps Privé jamais ; 0 : aucune
+  $c['regles'] += ['pausesPayees' => 30]; // pauses comptées comme temps de travail : minutes pour une journée entière, la moitié pour une demi-journée (30 : 30 min et 15 min) ; le temps Privé jamais ; 0 : aucune
   return $c;
 }
 function empIndex(array $c, string $id): int { foreach ($c['employes'] as $i => $e) if ($e['id'] === $id) return $i; return -1; }
