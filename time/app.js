@@ -338,7 +338,7 @@
       h += '<h2>' + esc(S.me.prenom + ' ' + S.me.nom) + '</h2><a class="btn ghost full" href="etat.html">Tableau d’équipe</a>' +
         '<button class="btn ghost full" data-act="aide">Aide</button><button class="btn ghost full" data-act="reglages">Réglages</button>';
       if (pending()) h += '<div class="note">' + pending() + ' pointage(s) pas encore transmis. Ils restent sur ce téléphone et partiront à ta prochaine connexion.</div>';
-      h += '<button class="btn ghost full" data-act="logout">Se déconnecter</button>';
+      h += '<button class="btn ghost full" data-act="logout">Se déconnecter</button><div class="mute small">GIOTimePRO, version ' + esc(window.VERSION) + '</div>';
     } else if (sheet.type === 'aide') {
       h += '<h2>Aide</h2><div class="mute small">Modes d’emploi, règles du travail et confidentialité. Chaque document s’enregistre ou s’imprime en PDF.</div>' + window.aide('btn ghost full');
     } else if (sheet.type === 'reglages') {

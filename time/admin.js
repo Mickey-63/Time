@@ -196,7 +196,7 @@
       '<div class="two"><label class="f" for="pw-new">Nouveau<input id="pw-new" type="password" autocomplete="new-password"></label><label class="f" for="pw-new2">Confirmer<input id="pw-new2" type="password" autocomplete="new-password"></label></div>' +
       (err ? '<div class="err" role="alert">' + esc(err) + '</div>' : '') +
       '<button class="btn" data-act="apass">Changer le mot de passe</button></div>' +
-      '<button class="btn ghost full" data-act="alogout">Se déconnecter</button>';
+      '<button class="btn ghost full" data-act="alogout">Se déconnecter</button><div class="mute small">GIOTimePRO, version ' + esc(window.VERSION) + '</div>';
   }
   function vSheet() {
     if (!sheet) return '';

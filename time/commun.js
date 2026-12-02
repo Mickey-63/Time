@@ -23,6 +23,34 @@
   G.ic = function (n) { return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + IC[n] + '</svg>'; };
   // Logo sans fond : lettres GIOT rouges + chat animé. Toucher le chat ouvre l'administration (protégée par mot de passe).
 G.NOM = 'GIOTimePRO';
+  // Version de l'application. À chaque publication : changer G.VERSION, version.txt et les ?v= des quatre pages.
+  // L'iPhone garde les pages en cache, même après fermeture de l'application installée sur l'écran d'accueil. Au lancement,
+  // au retour au premier plan et toutes les dix minutes, la page compare donc sa version à version.txt et, si elle diffère,
+  // se recharge à une adresse neuve (jamais en cache). Une seule tentative par version et par session : pas de boucle.
+  // Rien ne se recharge pendant une saisie (feuille ouverte ou champ actif) ; les pointages sont déjà gardés sur l'appareil.
+  G.VERSION = '23';
+  (function () {
+    var dernier = 0;
+    function verifier() {
+      var t = Date.now();
+      if (t - dernier < 60000) return;
+      dernier = t;
+      fetch('version.txt?t=' + t, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
+        v = String(v).trim();
+        if (!/^[0-9A-Za-z._-]{1,20}$/.test(v) || v === G.VERSION) return;
+        var actif = document.activeElement ? document.activeElement.tagName : '';
+        var saisi = Array.prototype.some.call(document.querySelectorAll('input, textarea'), function (x) { return x.type === 'checkbox' || x.type === 'radio' ? x.checked !== x.defaultChecked : x.value !== x.defaultValue; });
+        if (document.querySelector('.sheet') || /^(INPUT|TEXTAREA|SELECT)$/.test(actif) || saisi) { dernier = 0; return; }
+        try { if (sessionStorage.getItem('gtp-maj') === v) return; sessionStorage.setItem('gtp-maj', v); } catch (e) { return; }
+        var u = new URL(location.href);
+        u.searchParams.set('v', v + '-' + t.toString(36));
+        location.replace(u.toString());
+      }).catch(function () { });
+    }
+    verifier();
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) verifier(); });
+    setInterval(verifier, 600000);
+  })();
   G.LOGO = '<span class="logo"><span class="mq" role="img" aria-label="GIOTimePRO"></span>' +
     '<a class="chat" href="admin.html" aria-label="Administration"><img src="chat.png?v=12" alt="" width="76" height="82"></a></span>';
   // Aide : modes d'emploi, règles du travail et confidentialité, quatre PDF tenus à jour dans le dépôt (sources dans .manuels/). build.py écrit aussi leurs pages en images dans aide/ :
