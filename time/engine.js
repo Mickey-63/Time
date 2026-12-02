@@ -292,15 +292,23 @@
   }
 
   /* ---------- corrections ---------- */
-  // Un événement ne peut être déplacé qu'entre son précédent et son suivant.
+  // Un événement ne peut être déplacé qu'entre son précédent et son suivant, parmi les pointages retenus.
+  // Les passages qu'il a remplacés (pointages ignorés par le filtre des 20 secondes, juste avant lui) ne sont pas
+  // son « précédent » : ils le suivent au même écart, pour rester ignorés. `avec` donne leur nouvelle heure.
+  // Une heure à moins de 20 secondes d'un voisin est refusée : le filtre ferait disparaître l'un des deux.
   function canMove(evs, evId, newTs, now) {
     var s = sortEvents(evs), i = -1;
     for (var k = 0; k < s.length; k++) if (s[k].id === evId) i = k;
     if (i < 0) return { ok: false, err: 'Événement introuvable.' };
-    if (i > 0 && newTs <= s[i - 1].ts) return { ok: false, err: 'L’heure proposée précède l’action précédente (' + hhmm(s[i - 1].ts) + ').' };
-    if (i < s.length - 1 && newTs >= s[i + 1].ts) return { ok: false, err: 'L’heure proposée dépasse l’action suivante (' + hhmm(s[i + 1].ts) + ').' };
+    var j = i;
+    while (j > 0 && s[j].ts - s[j - 1].ts < STABLE) j--;
+    var debut = newTs - (s[i].ts - s[j].ts), prev = s[j - 1], next = s[i + 1];
+    if (prev && debut <= prev.ts) return { ok: false, err: 'L’heure proposée précède l’action précédente (' + hhmm(prev.ts) + ').' };
+    if (prev && debut - prev.ts < STABLE) return { ok: false, err: 'L’heure proposée suit de trop près l’action précédente (' + hhmm(prev.ts) + ') : indique au moins une minute de plus.' };
+    if (next && newTs >= next.ts) return { ok: false, err: 'L’heure proposée dépasse l’action suivante (' + hhmm(next.ts) + ').' };
+    if (next && next.ts - newTs < STABLE) return { ok: false, err: 'L’heure proposée précède de trop près l’action suivante (' + hhmm(next.ts) + ') : indique au moins une minute de moins.' };
     if (newTs > now) return { ok: false, err: 'L’heure proposée est dans le futur.' };
-    return { ok: true };
+    return { ok: true, avec: s.slice(j, i).map(function (x) { return { id: x.id, ts: newTs - (s[i].ts - x.ts) }; }) };
   }
 
   /* ---------- contexte de reprise : déduit des événements, donc identique sur tous les appareils ---------- */

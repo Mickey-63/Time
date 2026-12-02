@@ -137,7 +137,12 @@ main { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 14
 label.f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: var(--mute); }
 label.f input, label.f select, label.f textarea, textarea.txt, input.txt { min-height: 44px; border: 1.5px solid var(--line); background: var(--paper); border-radius: 10px; padding: 9px 11px; width: 100%; font-weight: 400; color: var(--ink); }
 textarea.txt, label.f textarea { min-height: 76px; resize: vertical; }
-.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+/* iPhone : un champ date ou heure garde sa largeur propre et élargissait la feuille au-delà de l'écran. */
+label.f { min-width: 0; }
+label.f input, label.f select, label.f textarea { min-width: 0; max-width: 100%; }
+label.f input[type="date"], label.f input[type="time"] { -webkit-appearance: none; appearance: none; display: block; }
+.sheet { overflow-x: hidden; }
 .chk { display: flex; align-items: center; gap: 10px; min-height: 40px; }
 .chk input { width: 22px; height: 22px; flex: none; }
 .datenav { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; text-align: center; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }

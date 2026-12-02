@@ -585,6 +585,8 @@
       if (chL) { hs.l0 = e.lieu; hs.l1 = l1; e.lieu = l1; }
       e.hist = (e.hist || []).concat([hs]);
       if (chT) e.ts = neu;
+      // Les passages que cette écriture avait remplacés (moins de 20 secondes avant elle) la suivent : ils restent ignorés.
+      if (chT) (chk.avec || []).forEach(function (m) { var x = S.evs[m.id]; if (!x) return; x.hist = (x.hist || []).concat([{ old: x.ts, neu: m.ts, at: t, motif: mo }]); x.ts = m.ts; x.rev = Math.max(t, (x.rev || 0) + 1); touch(x.id); });
       e.rev = Math.max(t, (e.rev || 0) + 1); touch(e.id); sheet = null;
       toast((chD || chL ? 'Écriture corrigée' : 'Heure corrigée') + '. L’ancienne valeur reste dans l’historique.');
     }

@@ -176,3 +176,37 @@ console.log('classeur écrit,', det.length - 1, 'lignes');
   assert.equal(E.estPrive({ t: 'pause', cat: 'midi', motif: 'Privé' }), false);
   console.log('fin de journée oubliée, journée à vérifier, Privé : passé');
 }
+
+// ---------- correction d'une heure quand un passage ignoré (moins de 20 s) précède l'écriture ----------
+{
+  const J = '2026-12-02', NOW = T(J, '14:50'), S = 1000;
+  // 14:11:02 « Reprendre » sur c1, puis 14:11:09 le bon centre c2 : seul c2 est retenu. Le repas commencé à 12:41 a fini à 13:10 en réalité.
+  const l = [W(J, '08:04', 'c1'), M(J, '12:41'), Object.assign(W(J, '14:11', 'c1'), { ts: T(J, '14:11') + 2 * S }), Object.assign(W(J, '14:11', 'c2'), { ts: T(J, '14:11') + 9 * S })]
+    .map((e, i) => Object.assign({ id: 'cm' + i, pid: 'p1', seq: i + 1, rev: 0 }, e));
+  assert.deepEqual(E.retenus(l).map(e => e.id), ['cm0', 'cm1', 'cm3']);
+  let c = E.canMove(l, 'cm3', T(J, '13:10'), NOW);
+  assert.equal(c.ok, true, 'le passage ignoré de 14:11 ne bloque plus la correction vers 13:10');
+  assert.deepEqual(c.avec, [{ id: 'cm2', ts: T(J, '13:10') - 7 * S }]);
+  // application comme dans app.js : le passage suit, reste ignoré, et le repas devient 12:41 – 13:10
+  const ap = l.map(e => Object.assign({}, e)); ap[3].ts = T(J, '13:10'); c.avec.forEach(m => { ap.find(e => e.id === m.id).ts = m.ts; });
+  assert.deepEqual(E.retenus(ap).map(e => [e.id, E.hhmm(e.ts)]), [['cm0', '08:04'], ['cm1', '12:41'], ['cm3', '13:10']]);
+  const pz = E.piecesMin(ap, NOW).filter(p => p.t !== 'travail');
+  assert.equal(pz.length, 1); assert.equal(min(pz[0].end - pz[0].start), 29);
+  // vers plus tard aussi : le passage ne refait pas surface à 14:11
+  c = E.canMove(l, 'cm3', T(J, '14:30'), NOW); assert.equal(c.ok, true);
+  const ap2 = l.map(e => Object.assign({}, e)); ap2[3].ts = T(J, '14:30'); c.avec.forEach(m => { ap2.find(e => e.id === m.id).ts = m.ts; });
+  assert.deepEqual(E.retenus(ap2).map(e => e.id), ['cm0', 'cm1', 'cm3']);
+  // bornes : pas avant le début du repas, pas à moins de 20 s de lui, pas dans le futur
+  assert.equal(E.canMove(l, 'cm3', T(J, '12:41'), NOW).ok, false);
+  assert.equal(E.canMove(l, 'cm3', T(J, '12:30'), NOW).ok, false);
+  assert.match(E.canMove(l, 'cm3', T(J, '12:41') + 25 * S, NOW).err, /trop près/);   // le passage arriverait 18 s après le début du repas
+  assert.equal(E.canMove(l, 'cm3', T(J, '12:42'), NOW).ok, true);
+  assert.equal(E.canMove(l, 'cm3', T(J, '15:00'), NOW).ok, false);
+  // sans passage ignoré : comportement inchangé, `avec` vide ; une écriture du milieu reste entre ses voisines
+  const s2 = [W(J, '08:00'), M(J, '12:00'), W(J, '13:00'), F(J, '14:00')].map((e, i) => Object.assign({ id: 's' + i, pid: 'p1', seq: i + 1, rev: 0 }, e));
+  assert.deepEqual(E.canMove(s2, 's2', T(J, '12:45'), NOW), { ok: true, avec: [] });
+  assert.equal(E.canMove(s2, 's2', T(J, '11:59'), NOW).ok, false);
+  assert.equal(E.canMove(s2, 's2', T(J, '14:00'), NOW).ok, false);
+  assert.match(E.canMove(s2, 's2', T(J, '14:00') - 10 * S, NOW).err, /trop près/);
+  console.log('correction d’heure avec passage ignoré : passé');
+}
