@@ -13,6 +13,8 @@
   var ex = { from: today.slice(0, 8) + '01', to: today, pid: '', soc: '' }, exMsg = '', exErr = '';
   // Documents (synthèses, rapports) : la liste vient du serveur, chaque PDF n'est chargé qu'à la demande.
   var docs = null, docErr = '', docMsg = '', docBusy = '', docF = {};
+  // Frise des états : mêmes données que l'export, rechargées chaque minute tant que l'onglet est affiché.
+  var fz = { st: { jour: null, fen: 'jour', caches: {}, cur: null }, M: null, err: '', charge: false, at: 0, fin: true, survol: false, ptr: '' };
   var appli = !!navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
 
   function setToken(t) { token = t || ''; try { if (token) sessionStorage.setItem(KEY, token); else sessionStorage.removeItem(KEY); } catch (e) { } }
@@ -68,7 +70,7 @@
       '<button class="btn full" data-act="prov-save"' + (busy ? ' disabled' : '') + '>Enregistrer</button></div></main>';
   }
   function tabsBar() {
-    var list = [['employes', 'Employés'], ['dossiers', 'Centres'], ['absences', 'Absences'], ['export', 'Export'], ['reglages', 'Réglages'], ['docs', 'Docs']];
+    var list = [['employes', 'Employés'], ['frise', 'Frise'], ['dossiers', 'Centres'], ['absences', 'Absences'], ['export', 'Export'], ['reglages', 'Réglages'], ['docs', 'Docs']];
     return '<nav class="tabs" aria-label="Sections">' + list.map(function (t) { return '<button data-act="tab" data-t="' + t[0] + '" aria-current="' + (t[0] === tab) + '">' + t[1] + '</button>'; }).join('') + '</nav>';
   }
   function vEmployes() {
@@ -144,6 +146,32 @@
     if (pass.length) h += '<div class="card lst"><div class="sec"><span>Passées</span><span>' + pass.length + '</span></div>' + pass.slice(0, 40).map(ligne).join('') + '</div>' +
       (pass.length > 40 ? '<div class="mute small">Les 40 plus récentes. Les autres sortent dans l’export.</div>' : '');
     return h;
+  }
+  /* ---------- frise des états ---------- */
+  function fzLargeur() { return Math.max(240, (root.clientWidth || window.innerWidth) - 62); }
+  function fzCharger() {
+    if (fz.charge || !token) return;
+    fz.charge = true;
+    var depuis = E.addDays(E.dayKey(Date.now()), -13);
+    call('export', { from: depuis }).then(function (r) { fz.M = window.Frise.modele(r, depuis, Date.now()); fz.err = ''; fz.at = Date.now(); }, function (e) { fz.err = msgOf(e); })
+      .then(function () { fz.charge = false; if (cfg && tab === 'frise' && !sheet) render(); });
+  }
+  function fzRepere() {
+    if (!fz.M) return;
+    var c = window.Frise.curseur(fz.M, fz.st, fzLargeur()), g = root.querySelector('.fz-cur'), l = root.querySelector('.fz-lect'), b = root.querySelector('[data-act="fz-now"]');
+    if (g) g.innerHTML = c.svg;
+    if (l) l.innerHTML = c.lecture;
+    if (b) b.hidden = !fz.st.cur || fz.survol;
+  }
+  function vFrise() {
+    var h = '<div class="card fz">';
+    if (!fz.M) h += fz.err ? '<div class="err" role="alert">' + esc(fz.err) + '</div><button class="btn" data-act="fz-maj">Réessayer</button>' : '<div class="mute">Chargement des pointages…</div>';
+    else {
+      h += window.Frise.vue(fz.M, fz.st, fzLargeur()) + (fz.err ? '<div class="err" role="alert">' + esc(fz.err) + '</div>' : '') +
+        '<div class="btns"><button class="btn ghost sm" data-act="fz-maj"' + (fz.charge ? ' disabled' : '') + '>Actualiser</button><button class="btn ghost sm" data-act="fz-now"' + (fz.st.cur ? '' : ' hidden') + '>Revenir à maintenant</button>' +
+        '<span class="mute small">Pointages lus à ' + E.hhmm(fz.at) + ', relus chaque minute.</span></div>';
+    }
+    return h + '</div><div class="mute small">Une ligne par collaborateur, sur les ' + window.Frise.JOURS + ' derniers jours pointés. Elle monte ou descend à chaque changement d’état ; les lignes sont décalées de quelques pixels pour ne pas se recouvrir. Touchez la frise pour lire l’état de chacun à cet instant. En pointillé : une plage de plus de 11 heures sans pointage, à vérifier. Visible avec la session d’administration seulement.</div>';
   }
   function vExport() {
     var opt = function (v, l, cur) { return '<option value="' + esc(v) + '"' + (v === cur ? ' selected' : '') + '>' + esc(l) + '</option>'; };
@@ -268,14 +296,19 @@
   }
   function render() {
     var m = document.getElementById('main'), sc = m ? m.scrollTop : 0, sh = root.querySelector('.sheet'), ssc = sh ? sh.scrollTop : 0;
-    if (!cfg) { root.innerHTML = vGate(); return; }
-    if (prov) { root.innerHTML = vProv(); return; }
-    var body = tab === 'dossiers' ? vDossiers() : tab === 'absences' ? vAbsences() : tab === 'export' ? vExport() : tab === 'reglages' ? vReglages() : tab === 'docs' ? vDocs() : vEmployes();
+    if (!cfg) { root.classList.remove('wide'); root.innerHTML = vGate(); return; }
+    if (prov) { root.classList.remove('wide'); root.innerHTML = vProv(); return; }
+    var fd = root.querySelector('.fz-def'), fsl = fd ? fd.scrollLeft : null;
+    root.classList.toggle('wide', tab === 'frise');
+    var body = tab === 'frise' ? vFrise() : tab === 'dossiers' ? vDossiers() : tab === 'absences' ? vAbsences() : tab === 'export' ? vExport() : tab === 'reglages' ? vReglages() : tab === 'docs' ? vDocs() : vEmployes();
     var actifs = cfg.employes.filter(function (e) { return e.actif; }).length, dAct = cfg.dossiers.filter(function (d) { return d.actif; }).length;
     root.innerHTML = head(actifs + ' employé' + (actifs > 1 ? 's' : '') + ' actif' + (actifs > 1 ? 's' : '') + ', ' + dAct + ' centre' + (dAct > 1 ? 's' : '') + ' actif' + (dAct > 1 ? 's' : '')) +
       '<main id="main">' + (flash ? '<div class="ok-msg" role="status">' + esc(flash) + '</div>' : '') + body + '</main>' + tabsBar() + vSheet();
     m = document.getElementById('main'); if (m) m.scrollTop = sc;
     sh = root.querySelector('.sheet'); if (sh) sh.scrollTop = ssc;
+    // La frise s'ouvre calée sur le jour le plus récent, puis garde sa position d'un rafraîchissement à l'autre.
+    fd = root.querySelector('.fz-def');
+    if (fd) { if (fz.fin || fsl == null) { fd.scrollLeft = fd.scrollWidth; fz.fin = false; } else fd.scrollLeft = fsl; }
   }
 
   /* ---------- actions ---------- */
@@ -301,7 +334,12 @@
   }
   var H = {
     retry: function () { start(); },
-    tab: function (ds) { tab = ds.t; err = ''; flash = ''; exMsg = ''; exErr = ''; docMsg = ''; var m = document.getElementById('main'); if (m) m.scrollTop = 0; if (tab === 'docs') docsLoad(); },
+    tab: function (ds) { tab = ds.t; err = ''; flash = ''; exMsg = ''; exErr = ''; docMsg = ''; var m = document.getElementById('main'); if (m) m.scrollTop = 0; if (tab === 'docs') docsLoad(); if (tab === 'frise') { fz.fin = true; fz.st.cur = null; fzCharger(); } },
+    'fz-jour': function (ds) { fz.st.jour = ds.j || null; fz.st.cur = null; fz.fin = true; },
+    'fz-fen': function (ds) { fz.st.fen = ds.f === 'tout' ? 'tout' : 'jour'; },
+    'fz-qui': function (ds) { if (fz.st.caches[ds.id]) delete fz.st.caches[ds.id]; else fz.st.caches[ds.id] = true; },
+    'fz-now': function () { fz.st.cur = null; fz.fin = true; },
+    'fz-maj': function () { fzCharger(); },
     'docs-load': function () { docsLoad(); },
     // Le PDF est chargé au premier toucher ; sur iPhone, le partage doit suivre immédiatement un toucher, d'où le second bouton.
     'doc-open': function (ds) {
@@ -537,6 +575,36 @@
     if (ev.target.id === 'pn2') { ev.preventDefault(); if (H['prov-save']() !== false) render(); }
     if (ev.target.id === 'pw2') { ev.preventDefault(); if (H.setup() !== false) render(); }
   });
+
+  /* Frise : la souris promène le repère (il revient à « maintenant » en sortant) ; un toucher le pose, le bouton « Revenir à maintenant » le libère. */
+  function fzViser(ev) {
+    var d = ev.target.closest ? ev.target.closest('.fz-def') : null, svg = d && d.querySelector('svg');
+    if (!svg || !fz.M) return false;
+    fz.st.cur = window.Frise.viser(fz.M, fz.st, fzLargeur(), ev.clientX - svg.getBoundingClientRect().left);
+    return true;
+  }
+  root.addEventListener('pointerdown', function (ev) { fz.ptr = ev.pointerType || ''; });
+  root.addEventListener('pointermove', function (ev) { if (ev.pointerType === 'mouse' && fzViser(ev)) { fz.survol = true; fzRepere(); } });
+  root.addEventListener('pointerout', function (ev) {
+    if (!fz.survol || ev.pointerType !== 'mouse') return;
+    var d = ev.target.closest ? ev.target.closest('.fz-def') : null;
+    if (!d || (ev.relatedTarget && d.contains(ev.relatedTarget))) return;
+    fz.survol = false; fz.st.cur = null; fzRepere();
+  });
+  root.addEventListener('click', function (ev) { if (fz.ptr !== 'mouse' && fzViser(ev)) fzRepere(); });
+  root.addEventListener('keydown', function (ev) {
+    if ((ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') || !fz.M || !ev.target.classList || !ev.target.classList.contains('fz-def')) return;
+    ev.preventDefault();
+    var c = window.Frise.avancer(fz.M, fz.st, fzLargeur(), ev.key === 'ArrowRight' ? 15 : -15), d = ev.target;
+    fz.st.cur = { date: c.date, t: c.t };
+    fzRepere();
+    if (c.x < d.scrollLeft + 20 || c.x > d.scrollLeft + d.clientWidth - 20) d.scrollLeft = c.x - d.clientWidth / 2;
+  });
+  function fzVeille() { if (cfg && tab === 'frise' && !sheet && !document.hidden && !fz.survol) fzCharger(); }
+  setInterval(fzVeille, 60000);
+  document.addEventListener('visibilitychange', fzVeille);
+  var fzT = 0;
+  window.addEventListener('resize', function () { if (!cfg || tab !== 'frise' || sheet) return; clearTimeout(fzT); fzT = setTimeout(render, 150); });
 
   render();
   start();

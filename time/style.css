@@ -7,6 +7,8 @@
   --f-display: 'Barlow Semi Condensed', 'Arial Narrow', system-ui, sans-serif;
   --f-body: 'Barlow', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --gtp: url(giotimepro.png?v=1);
+  /* Frise des états : huit couleurs de lignes, dans cet ordre (lisibles aussi pour les daltoniens entre voisines). */
+  --fz1: #257de0; --fz2: #f47230; --fz3: #00b894; --fz4: #f2a600; --fz5: #ee7fac; --fz6: #008a17; --fz7: #6a4ce2; --fz8: #ec4647;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -15,6 +17,7 @@
     --accent: #edf1f5; --on-accent: #0f141a; --alert: #ff8a80; --alert-bg: #3a1c1a;
     --vert: #1f9a56; --bleu: #3577ea; --orange: #f09a1a; --gris: #5d6976;
     --logo-fx: drop-shadow(0 0 .6px rgba(237, 241, 245, .95)) drop-shadow(0 0 .6px rgba(237, 241, 245, .95)); --gtp: url(giotimepro-sombre.png?v=1);
+    --fz1: #338ced; --fz2: #e76624; --fz3: #00a888; --fz4: #d28e05; --fz5: #e24d8b; --fz6: #0aac23; --fz7: #9887ef; --fz8: #eb6263;
     color-scheme: dark;
   }
 }
@@ -23,6 +26,7 @@
   --accent: #edf1f5; --on-accent: #0f141a; --alert: #ff8a80; --alert-bg: #3a1c1a;
   --vert: #1f9a56; --bleu: #3577ea; --orange: #f09a1a; --gris: #5d6976;
   --logo-fx: drop-shadow(0 0 .6px rgba(237, 241, 245, .95)) drop-shadow(0 0 .6px rgba(237, 241, 245, .95)); --gtp: url(giotimepro-sombre.png?v=1);
+  --fz1: #338ced; --fz2: #e76624; --fz3: #00a888; --fz4: #d28e05; --fz5: #e24d8b; --fz6: #0aac23; --fz7: #9887ef; --fz8: #eb6263;
   color-scheme: dark;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -277,3 +281,41 @@ h3.soc { font-size: 20px; margin-top: 4px; }
 
 /* Mot-symbole GIOTimePRO dans le logo de toutes les pages ; variante claire en mode sombre */
 .logo .mq { display: block; height: 100%; aspect-ratio: 669 / 164; background: var(--gtp) left top / contain no-repeat; }
+
+/* ---------- frise des états (administration) ---------- */
+.app.adm.wide { max-width: 1600px; }
+.fz { gap: 12px; min-width: 0; }
+.fz-puces { display: flex; flex-wrap: wrap; gap: 6px; }
+.fz-puce { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 999px; font-size: 14px; font-weight: 600; white-space: nowrap; color: var(--ink); }
+.fz-puce.fz-j[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.fz-puce.fz-q[aria-pressed="false"] { color: var(--mute); text-decoration: line-through; }
+.fz-puce.fz-q[aria-pressed="false"] .fz-cle { opacity: .25; }
+.fz-cle { display: inline-block; width: 16px; height: 3px; border-radius: 2px; flex: none; }
+.fz .seg button { min-height: 36px; font-size: 14px; }
+.fz-plan { display: flex; align-items: flex-start; min-width: 0; }
+.fz-axe { flex: none; }
+.fz-def { flex: 1 1 0; min-width: 0; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; cursor: crosshair; }
+.fz-plan svg { display: block; }
+.fz-plan text { font: 400 11.5px var(--f-body); fill: var(--mute); }
+.fz-plan text.fz-e { font-size: 12.5px; fill: var(--ink); }
+.fz-plan text.fz-j { font-weight: 600; font-size: 12.5px; fill: var(--ink); }
+.fz-grille { stroke: var(--line); stroke-width: 1; shape-rendering: crispEdges; opacity: .7; }
+.fz-base { stroke: var(--mute); stroke-width: 1; shape-rendering: crispEdges; opacity: .6; }
+.fz-l { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fz-l.fz-v { stroke-dasharray: 1 5; stroke-width: 2.5; }
+.fz-rep { stroke: var(--ink); stroke-width: 1; shape-rendering: crispEdges; }
+.fz-pt { stroke: var(--card); stroke-width: 2; }
+.fz-lect { border-top: 1px solid var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.fz-quand { font-size: 13.5px; color: var(--mute); }
+.fz-quand b { color: var(--ink); font-weight: 600; }
+.fz-liste { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 6px 20px; }
+.fz-liste li { display: grid; grid-template-columns: 16px minmax(0, auto) minmax(0, 1fr); align-items: start; column-gap: 8px; font-size: 14px; line-height: 1.3; min-width: 0; }
+.fz-liste .fz-cle { margin-top: 8px; }
+.fz-nom { color: var(--mute); white-space: nowrap; }
+.fz-etat { min-width: 0; overflow-wrap: anywhere; }
+.fz-etat b { font-weight: 600; }
+.fz-etat span { color: var(--mute); }
+.fz .btns { align-items: center; }
+.fz .btn[hidden] { display: none; }
+.fz .seg { max-width: 380px; }
+.app.adm .tabs button { font-size: 12px; }

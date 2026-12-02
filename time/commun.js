@@ -28,7 +28,7 @@ G.NOM = 'GIOTimePRO';
   // au retour au premier plan et toutes les dix minutes, la page compare donc sa version à version.txt et, si elle diffère,
   // se recharge à une adresse neuve (jamais en cache). Une seule tentative par version et par session : pas de boucle.
   // Rien ne se recharge pendant une saisie (feuille ouverte ou champ actif) ; les pointages sont déjà gardés sur l'appareil.
-  G.VERSION = '23';
+  G.VERSION = '24';
   (function () {
     var dernier = 0;
     function verifier() {
