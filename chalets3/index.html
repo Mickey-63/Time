@@ -124,7 +124,7 @@ svg text{font-family:inherit;fill:var(--ink)}
 
 <text x="300" y="252" class="nm">Panneaux solaires</text>
 <text x="300" y="282" class="vl" id="tPv" style="fill:#9A6200">—</text>
-<text x="300" y="302" class="sb">43,7 kWc</text>
+<text x="300" y="302" class="sb">43,7 kWc · sodium comprise</text>
 
 <text x="30" y="372" class="nm">Réseau</text>
 <text x="30" y="402" class="vl" id="tGrid" style="fill:#6B45C0;font-size:22px">—</text>
@@ -144,10 +144,11 @@ svg text{font-family:inherit;fill:var(--ink)}
 
 <text x="760" y="630" class="nm">Batterie</text>
 <text x="760" y="650" class="sb">sodium, 9 kWh</text>
-<text x="760" y="668" class="sb">hors suivi</text>
+<text x="760" y="668" class="sb">dans le solaire</text>
 
 <text x="1128" y="552" class="sb">Local technique extérieur</text>
-<text x="976" y="622" class="sb">24 kWh</text>
+<text x="976" y="622" class="sb">22,8 kWh</text>
+<text x="976" y="638" class="sb">12 kW</text>
 <text x="1160" y="634" class="sb" text-anchor="middle">H₂</text>
 
 <g text-anchor="middle">
@@ -276,7 +277,7 @@ svg text{font-family:inherit;fill:var(--ink)}
     $('tFc').textContent = kw(fc); $('tFcS').textContent = fcS;
 
     var cards = [
-      ['Panneaux solaires', kw(pv), '43,7 kWc', '--sun'],
+      ['Panneaux solaires', kw(pv), '43,7 kWc · batterie sodium comprise', '--sun'],
       ['Réseau', kw(grid), (Math.abs(grid) < 0.05 ? 'Équilibre' : grid < 0 ? 'Injection' : 'Soutirage') + ' · 100 A', '--grid'],
       ['Bureaux', kw(bur), pac === null ? 'PAC comprise' : 'hors PAC', '--load'],
       ['PAC', pac === null ? '—' : kw(pac), pac === null ? 'mesure à venir' : (L.pac_mode || '38 kW'), '--load'],
