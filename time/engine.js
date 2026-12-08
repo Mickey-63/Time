@@ -136,7 +136,7 @@
     if (e.t === 'travail') return { code: e.lieu === 'mission' ? 'mission' : 'bureau', t: 'travail', d: e.d, lieu: e.lieu, since: e.ts };
     return { code: 'pause', t: e.t, cat: e.cat || null, since: e.ts };
   }
-  var LABEL = { bureau: 'Au bureau', mission: 'En déplacement professionnel', pause: 'En pause', absent: 'Absent' };
+  var LABEL = { bureau: 'Au bureau', mission: 'À l’extérieur', pause: 'En pause', absent: 'Absent' };
 
   /* ---------- actions du collaborateur ----------
      Renvoie { ev, ctx } ; ev = null si l'action ne change rien (double appui). */
@@ -429,7 +429,7 @@
         if (x.t === 'travail') c.travail += ms; else c.pause += ms;
         ligne(x.date, nom, x.start, [
           { v: excelDate(x.date), s: S.date }, socNom(soc), nom, d ? d.nom : '—', d ? (d.code || '') : '',
-          x.t === 'travail' ? (x.lieu === 'mission' ? 'Déplacement' : 'Bureau') : '—',
+          x.t === 'travail' ? (x.lieu === 'mission' ? 'Extérieur' : 'Bureau') : '—',
           { v: excelSerial(x.start), s: S.time }, { v: excelSerial(x.end), s: S.time },
           x.t === 'travail' ? 'Travail' : (x.cat === 'midi' ? 'Repas' : estPrive(x) ? 'Privé' : 'Pause'),
           { v: ms / DAY, s: S.hm }, { v: ms / MIN, s: S.ent }, longue[x.evId] ? 'À vérifier' : x.open ? 'Provisoire' : 'Terminée', x.corr ? 'Oui' : '',

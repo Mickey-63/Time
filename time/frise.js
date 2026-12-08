@@ -98,7 +98,7 @@
       if (!s) return;
       svg += '<circle class="fz-pt" cx="' + cx + '" cy="' + g.y(s.etat, p.i).toFixed(1) + '" r="4" style="fill:' + coul(p.i) + '"/>';
       var bits = [];
-      if (s.etat === 'travail') { if (s.centre) bits.push(s.centre); if (s.lieu === 'mission') bits.push('en déplacement'); }
+      if (s.etat === 'travail') { if (s.centre) bits.push(s.centre); if (s.lieu === 'mission') bits.push('à l’extérieur'); }
       if (s.etat !== 'hors') bits.push('depuis ' + hm(s.a));
       if (s.check) bits.push('à vérifier');
       h += '<li><span class="fz-cle" style="background:' + coul(p.i) + '"></span><span class="fz-nom">' + esc(p.court) + '</span><span class="fz-etat"><b>' + NOM[s.etat] + '</b>' +

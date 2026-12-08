@@ -13,14 +13,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=24">
+<link rel="stylesheet" href="style.css?v=25">
 <title>Équipe · GIOTimePRO</title>
 </head>
 <body>
 <div class="board" id="app"></div>
 <noscript>Cette page a besoin de JavaScript.</noscript>
-<script src="engine.js?v=24"></script>
-<script src="commun.js?v=24"></script>
+<script src="engine.js?v=25"></script>
+<script src="commun.js?v=25"></script>
 <script>
 /* Tableau d'équipe public : qui est disponible, sur quel dossier. Lecture seule, rafraîchi toutes les 15 secondes. */
 (function () {
@@ -40,7 +40,7 @@
     var cnt = { bureau: 0, mission: 0, pause: 0, absent: 0 };
     vus.forEach(function (p) { cnt[p.code]++; });
     h += '<div class="counts">' + ['bureau', 'mission', 'pause', 'absent'].map(function (c) {
-      return '<span class="chip st-' + c + '"><i></i>' + cnt[c] + ' ' + { bureau: 'au bureau', mission: 'en déplacement', pause: 'en pause', absent: 'absent' + (cnt[c] > 1 ? 's' : '') }[c] + '</span>';
+      return '<span class="chip st-' + c + '"><i></i>' + cnt[c] + ' ' + { bureau: 'au bureau', mission: 'à l’extérieur', pause: 'en pause', absent: 'absent' + (cnt[c] > 1 ? 's' : '') }[c] + '</span>';
     }).join('') + '</div>';
     if (!data.people.length) h += '<div class="note">Aucun employé n’est encore enregistré. <a href="admin.html">Ouvrir l’administration</a></div>';
     h += '<div class="bgrid">';

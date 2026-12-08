@@ -212,7 +212,7 @@
     var h = '', list = mes(), R = S.regles, def = defaut();
     var lieu = lieuChoisi(st, ctx);
     if (st.t === 'pause' && ctx && ctx.d) {
-      if (list.indexOf(ctx.d) >= 0) h += '<button class="resume" data-act="reprendre"><b>Reprendre · ' + esc(dos(ctx.d).nom) + '</b><span>' + (lieu === 'mission' ? 'En déplacement' : 'Au bureau') + ' · une pression</span></button>';
+      if (list.indexOf(ctx.d) >= 0) h += '<button class="resume" data-act="reprendre"><b>Reprendre · ' + esc(dos(ctx.d).nom) + '</b><span>' + (lieu === 'mission' ? 'À l’extérieur' : 'Au bureau') + ' · une pression</span></button>';
       else h += '<div class="note"><b>Le centre précédent n’est plus disponible.</b> Choisis un de tes centres pour reprendre. Tes heures déjà faites sont conservées.</div>';
       // Midi obligatoire : seul le temps de pause pris entre 11 h et 14 h 30 compte.
       var jr = E.dayKey(t), m0 = Math.max(E.minute(st.since), E.atTime(jr, E.MIDI.de)), m1 = E.atTime(jr, E.MIDI.a), fm = m0 + R.midiMin * E.MIN;
@@ -225,14 +225,14 @@
     }
     // Journée pas commencée (ou café) : un seul geste pour démarrer sur le centre par défaut.
     if ((st.t === 'absent' || st.t === 'cafe') && def) {
-      h += '<button class="resume go" data-act="dossier" data-d="' + esc(def) + '"><b>Commencer la journée</b><span>Sur « ' + esc(dos(def).nom) + ' » · ' + (lieu === 'mission' ? 'en déplacement' : 'au bureau') + '</span></button>';
+      h += '<button class="resume go" data-act="dossier" data-d="' + esc(def) + '"><b>Commencer la journée</b><span>Sur « ' + esc(dos(def).nom) + ' » · ' + (lieu === 'mission' ? 'à l’extérieur' : 'au bureau') + '</span></button>';
     }
     var manq = aNoter();
     if (manq.length) h += '<div class="note warn"><b>Note de fin de travail à écrire</b> pour ' + esc(dos(manq[0].d).nom) + (manq.length > 1 ? ' et ' + (manq.length - 1) + ' autre' + (manq.length > 2 ? 's' : '') : '') + '. <button class="btn sm" data-act="note" data-ev="' + esc(manq[0].carrier) + '">Écrire la note</button></div>';
     if (st.t === 'cafe') h += '<div class="note">Café avant travail : ce temps n’est compté ni comme travail ni comme pause. ' + (def ? 'Touche Commencer la journée ou un centre.' : 'Touche un centre pour commencer.') + '</div>';
     if (st.t === 'travail' && def && st.d === def) h += '<div class="mute small">Dès qu’une tâche dépasse 15 minutes, touche le centre concerné : le temps lui sera chargé.</div>';
     if (E.oubli(evs(), t)) h += '<div class="note warn"><b>Fin de journée oubliée ?</b> Ton dernier pointage date de plus de 11 heures. <button class="btn sm" data-act="oubli">Indiquer l’heure réelle</button></div>';
-    h += '<div class="seg" role="group" aria-label="Lieu de travail"><button data-act="lieu" data-l="bureau" aria-pressed="' + (lieu === 'bureau') + '">' + ic('bureau') + 'Au bureau</button><button data-act="lieu" data-l="mission" aria-pressed="' + (lieu === 'mission') + '">' + ic('mission') + 'En déplacement</button></div>';
+    h += '<div class="seg" role="group" aria-label="Lieu de travail"><button data-act="lieu" data-l="bureau" aria-pressed="' + (lieu === 'bureau') + '">' + ic('bureau') + 'Au bureau</button><button data-act="lieu" data-l="mission" aria-pressed="' + (lieu === 'mission') + '">' + ic('mission') + 'À l’extérieur</button></div>';
     if (!list.length) return h + '<div class="note">Aucun centre n’est encore créé pour ta société. L’administration les crée ; ils apparaissent ici tout seuls.</div>';
     var favs = S.favs || [];
     var tri = function (a, b) { return ((b === def) - (a === def)) || ((favs.indexOf(b) >= 0) - (favs.indexOf(a) >= 0)) || dos(a).nom.localeCompare(dos(b).nom, 'fr', { numeric: true }); };
@@ -270,7 +270,7 @@
     return h + '</div>';
   }
   function evLabel(e) {
-    if (e.t === 'travail') return 'Travail · ' + dos(e.d).nom + ' · ' + (e.lieu === 'mission' ? 'Déplacement' : 'Bureau');
+    if (e.t === 'travail') return 'Travail · ' + dos(e.d).nom + ' · ' + (e.lieu === 'mission' ? 'Extérieur' : 'Bureau');
     if (e.t === 'pause') return e.cat === 'midi' ? 'Repas' : E.estPrive(e) ? 'Privé' : (e.motif && e.motif !== 'Pause' ? 'Pause · ' + e.motif : 'Pause');
     return e.t === 'cafe' ? 'Café avant travail (non compté)' : 'Fin de journée';
   }
@@ -281,7 +281,7 @@
     var a = [];
     if (h.old !== h.neu) a.push(E.hhmm(h.old));
     if (h.d0) a.push(dos(h.d0).nom);
-    if (h.l0) a.push(h.l0 === 'mission' ? 'Déplacement' : 'Bureau');
+    if (h.l0) a.push(h.l0 === 'mission' ? 'Extérieur' : 'Bureau');
     return 'corrigé (avant : ' + a.join(', ') + ')';
   }
   // Le centre et le lieu d'une écriture se corrigent le jour même ; ensuite, seul le bureau le peut (« Ouvrir son pointage »).
@@ -411,7 +411,7 @@
           var choix = mes().slice().sort(function (a, b) { return ((dos(b).commun ? 1 : 0) - (dos(a).commun ? 1 : 0)) || dos(a).nom.localeCompare(dos(b).nom, 'fr', { numeric: true }); });
           if (choix.indexOf(cd0) < 0) choix.unshift(cd0);
           h += '<label class="f" for="corr-d">Centre réel<select id="corr-d">' + choix.map(function (id) { return '<option value="' + esc(id) + '"' + (id === cd0 ? ' selected' : '') + '>' + esc(dos(id).nom) + '</option>'; }).join('') + '</select></label>' +
-            '<div class="seg" role="group" aria-label="Lieu réel"><button data-act="corr-lieu" data-l="bureau" aria-pressed="' + (cl0 !== 'mission') + '">' + ic('bureau') + 'Au bureau</button><button data-act="corr-lieu" data-l="mission" aria-pressed="' + (cl0 === 'mission') + '">' + ic('mission') + 'En déplacement</button></div>';
+            '<div class="seg" role="group" aria-label="Lieu réel"><button data-act="corr-lieu" data-l="bureau" aria-pressed="' + (cl0 !== 'mission') + '">' + ic('bureau') + 'Au bureau</button><button data-act="corr-lieu" data-l="mission" aria-pressed="' + (cl0 === 'mission') + '">' + ic('mission') + 'À l’extérieur</button></div>';
         } else if (trav) h += '<div class="mute small">Le centre et le lieu se corrigent le jour même. Après, adresse-toi au bureau.</div>';
         h += '<label class="f" for="corr-motif">Raison<input id="corr-motif" placeholder="Par exemple : ' + (trav ? 'mauvais centre touché' : 'oubli de fin de journée') + '" maxlength="200" value="' + esc(sheet.mo || '') + '"></label>' +
           (sheet.err ? '<div class="err" role="alert">' + esc(sheet.err) + '</div>' : '') + '<button class="btn full" data-act="corr-send">Enregistrer la correction</button>';

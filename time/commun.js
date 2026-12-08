@@ -28,7 +28,7 @@ G.NOM = 'GIOTimePRO';
   // au retour au premier plan et toutes les dix minutes, la page compare donc sa version à version.txt et, si elle diffère,
   // se recharge à une adresse neuve (jamais en cache). Une seule tentative par version et par session : pas de boucle.
   // Rien ne se recharge pendant une saisie (feuille ouverte ou champ actif) ; les pointages sont déjà gardés sur l'appareil.
-  G.VERSION = '24';
+  G.VERSION = '25';
   (function () {
     var dernier = 0;
     function verifier() {
@@ -56,7 +56,7 @@ G.NOM = 'GIOTimePRO';
   // Aide : modes d'emploi, règles du travail et confidentialité, quatre PDF tenus à jour dans le dépôt (sources dans .manuels/). build.py écrit aussi leurs pages en images dans aide/ :
   // aide.html les affiche avec un bouton de retour, parce qu'un PDF ouvert directement enferme l'utilisateur dans l'application
   // installée sur l'écran d'accueil de l'iPhone (pas de bouton « précédent »). À chaque nouvelle version : changer v et le nombre de pages.
-  G.MANUELS = { v: '2026-11-30c', docs: {
+  G.MANUELS = { v: '2026-12-08', docs: {
     nuls: { titre: 'GIOTimePRO pour les nuls', court: 'Pour les nuls', pdf: 'giotimepro-pour-les-nuls.pdf', pages: 1 },
     detail: { titre: 'Mode d’emploi détaillé', court: 'Mode d’emploi détaillé', pdf: 'giotimepro-mode-emploi.pdf', pages: 11 },
     regles: { titre: 'Règles du travail en Suisse', court: 'Règles du travail', pdf: 'giotimepro-regles-travail.pdf', pages: 3 },
@@ -65,5 +65,5 @@ G.NOM = 'GIOTimePRO';
   G.aide = function (cls) {
     return Object.keys(G.MANUELS.docs).map(function (k) { return '<a class="' + cls + '" href="aide.html?d=' + k + '">' + G.MANUELS.docs[k].titre + '</a>'; }).join('');
   };
-  G.LIB = { bureau: 'Au bureau', mission: 'En déplacement', pause: 'En pause', absent: 'Absent' };
+  G.LIB = { bureau: 'Au bureau', mission: 'À l’extérieur', pause: 'En pause', absent: 'Absent' };
 })(window);
