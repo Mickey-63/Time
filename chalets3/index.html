@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Chalets 3 · flux d'énergie</title>
+<style>
+:root{--ink:#17324D;--muted:#54616D;--bg:#F2F7FB;--line:#2A5C8F;--sun:#F0A500;--grid:#8A63D2;--bat:#2478C8;--h2:#2FA84F;--load:#51606E}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;padding:16px 20px 4px}
+h1{margin:0;font-size:22px;line-height:28px}
+#stamp{font-size:14px;color:var(--muted)}
+#stamp.stale{color:#B3261E;font-weight:600}
+#gap{font-size:13px;color:#8A4B00;background:#FFF1D6;border-radius:12px;padding:3px 10px;display:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;padding:4px 20px 8px;font-size:13px;color:#3E4B58}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:22px;height:6px;border-radius:3px;display:inline-block}
+.scene{overflow-x:auto;-webkit-overflow-scrolling:touch}
+svg{display:block;width:100%;min-width:780px;height:auto}
+svg text{font-family:inherit;fill:var(--ink)}
+.ln{fill:none;stroke:var(--line);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.tr,.fl{fill:none;stroke-linecap:round;stroke-linejoin:round;transition:stroke-width .5s,opacity .5s}
+.fl{animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:var(--p,-40px)}}
+.lv{transform-box:fill-box;transform-origin:50% 100%;transition:transform .8s}
+.nm{font-size:17px;font-weight:600}
+.vl{font-size:26px;font-weight:700}
+.sb{font-size:13px;fill:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:12px 20px}
+.card{background:#fff;border-radius:12px;padding:10px 12px;border-left:6px solid var(--c)}
+.card b{display:block;font-size:13px;font-weight:600;color:#3E4B58}
+.card strong{display:block;font-size:22px;line-height:28px}
+.card small{display:block;font-size:12px;color:var(--muted);min-height:16px}
+.day{padding:4px 20px 20px;font-size:14px;color:#3E4B58;line-height:22px}
+.day b{color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.fl{animation:none}}
+</style>
+</head>
+<body>
+<header>
+<h1><span id="site">Chalets 3</span> · flux d'énergie</h1>
+<span id="stamp">Chargement…</span>
+<span id="gap"></span>
+</header>
+<div class="legend">
+<span><i style="background:var(--sun)"></i>Solaire</span>
+<span><i style="background:var(--grid)"></i>Réseau</span>
+<span><i style="background:var(--bat)"></i>Batterie</span>
+<span><i style="background:var(--h2)"></i>Hydrogène</span>
+<span><i style="background:var(--load)"></i>Consommation</span>
+</div>
+
+<div class="scene">
+<svg viewBox="0 210 1360 580" role="img" aria-label="Maison en coupe : panneaux solaires, réseau, bureaux, batterie, électrolyseur, bouteilles d'hydrogène et pile à combustible, reliés par des flux animés">
+<rect x="0" y="700" width="1360" height="120" fill="#E4F2DD"/>
+<path d="M0 700 H1360" class="ln" style="stroke:#9CC78F"/>
+
+<g id="sun" style="transition:opacity .8s">
+<circle cx="150" cy="262" r="30" fill="#F6B92B"/>
+<path d="M150 214 V222 M150 302 V318 M102 262 H88 M198 262 H212 M116 228 L106 218 M184 228 L194 218 M116 296 L106 306 M184 296 L194 306" class="ln" style="stroke:#F6B92B;stroke-width:6"/>
+</g>
+
+<path d="M86 700 L104 470 L110 440 L116 470 L134 700 M70 500 H150 M78 540 H142 M100 520 L125 580 M120 520 L95 580 M96 580 L130 650 M124 580 L90 650" class="ln" style="stroke:#6F8296"/>
+<path d="M72 508 Q34 532 0 522 M148 508 Q190 540 0 560" class="ln" style="stroke:#6F8296;stroke-width:1.5"/>
+<circle cx="72" cy="506" r="5" fill="#6F8296"/><circle cx="148" cy="506" r="5" fill="#6F8296"/>
+
+<path d="M270 414 L580 300 L890 414 Z" class="ln" style="fill:#FBFCFD"/>
+<rect x="300" y="410" width="560" height="290" class="ln" style="fill:#fff"/>
+<path d="M620 410 V700" class="ln" style="stroke:#B8C7D6;stroke-width:2"/>
+<path d="M292 396 L570 294 M590 294 L868 396" style="fill:none;stroke:#1D4E89;stroke-width:15;stroke-dasharray:26 4"/>
+
+<path d="M560 410 V450" class="ln" style="stroke:#6F8296;stroke-width:2"/>
+<path d="M544 470 L576 470 L568 450 L552 450 Z" fill="#F6B92B"/>
+<path d="M380 600 H520" class="ln" style="stroke:#7A8FA6;stroke-width:6"/>
+<path d="M392 604 V698 M508 604 V698" class="ln" style="stroke:#7A8FA6"/>
+<rect x="440" y="550" width="60" height="38" rx="3" class="ln" style="fill:#DCE9F5"/>
+<path d="M470 588 V597 M458 598 H482" class="ln"/>
+<path d="M545 650 H585 V610 M565 650 V690 M548 692 H582" class="ln" style="stroke:#7A8FA6;stroke-width:4"/>
+<rect x="326" y="672" width="24" height="26" rx="3" fill="#7A8FA6"/>
+<path d="M338 672 C338 650 324 644 320 632 M338 672 C338 648 352 640 358 626 M338 672 V622" class="ln" style="stroke:#3FAE49;stroke-width:4"/>
+<path d="M860 660 H890" class="ln" style="stroke:#B8C7D6;stroke-width:5"/>
+
+<g id="flows"></g>
+
+<rect x="700" y="470" width="40" height="60" rx="5" class="ln" style="fill:#EAF1F8"/>
+<path d="M724 480 L712 502 H721 L716 520 L729 496 H720 Z" fill="#F0A500"/>
+
+<rect x="692" y="600" width="56" height="90" rx="6" class="ln" style="fill:#fff"/>
+<rect x="710" y="592" width="20" height="8" rx="2" fill="#2A5C8F"/>
+<rect id="lvBat" x="698" y="606" width="44" height="78" rx="3" fill="#2478C8" class="lv" style="transform:scaleY(0)"/>
+
+<rect x="890" y="636" width="74" height="62" rx="5" class="ln" style="fill:#fff"/>
+<circle cx="916" cy="667" r="20" class="ln" style="fill:#EAF1F8"/>
+<path d="M916 649 V685 M898 667 H934 M946 648 V686 M954 648 V686" class="ln" style="stroke-width:2"/>
+
+<rect x="990" y="570" width="70" height="128" rx="6" class="ln" style="fill:#fff"/>
+<path d="M1025 592 C1012 610 1008 618 1008 626 A17 17 0 0 0 1042 626 C1042 618 1038 610 1025 592 Z" fill="#7CC4EE"/>
+<circle cx="1014" cy="664" r="4" class="ln" style="stroke:#2FA84F;stroke-width:2"/>
+<circle cx="1030" cy="676" r="6" class="ln" style="stroke:#2FA84F;stroke-width:2"/>
+<circle cx="1040" cy="658" r="3" class="ln" style="stroke:#2FA84F;stroke-width:2"/>
+
+<rect x="1108" y="586" width="104" height="112" rx="4" class="ln" style="stroke:#7A8FA6"/>
+<path d="M1125 600 V610 M1149 600 V610 M1173 600 V610 M1197 600 V610" class="ln" style="stroke:#1E7A38;stroke-width:5"/>
+<g id="bottles"></g>
+
+<rect x="1260" y="580" width="70" height="118" rx="6" class="ln" style="fill:#fff"/>
+<path d="M1272 598 H1318 M1272 608 H1318 M1272 618 H1318" class="ln" style="stroke-width:2"/>
+<path d="M1300 636 L1284 662 H1296 L1290 686 L1308 656 H1296 Z" fill="#2FA84F"/>
+
+<text x="300" y="252" class="nm">Panneaux solaires</text>
+<text x="300" y="282" class="vl" id="tPv" style="fill:#9A6200">—</text>
+<text x="300" y="302" class="sb">43,7 kWc</text>
+
+<text x="30" y="372" class="nm">Réseau</text>
+<text x="30" y="402" class="vl" id="tGrid" style="fill:#6B45C0;font-size:22px">—</text>
+<text x="30" y="422" class="sb">100 A</text>
+
+<text x="320" y="440" class="nm">Bureaux</text>
+<text x="320" y="470" class="vl" id="tLoad" style="fill:#3E4B58">—</text>
+<text x="320" y="490" class="sb">200 m², PAC comprise</text>
+
+<text x="752" y="452" class="sb">Tableau</text>
+
+<text x="760" y="622" class="nm">Batterie</text>
+<text x="760" y="652" class="vl" id="tBat" style="fill:#1C63AD">—</text>
+<text x="760" y="672" class="sb" id="tBatS" style="fill:#1C63AD;font-size:12px"></text>
+
+<g text-anchor="middle">
+<text x="927" y="726" class="nm">PAC</text>
+<text x="927" y="746" class="sb">38 kW</text>
+<text x="1025" y="726" class="nm">Électrolyseur</text>
+<text x="1025" y="752" class="vl" id="tEly" style="fill:#1E7A38;font-size:22px">—</text>
+<text x="1025" y="772" class="sb" id="tElyS"></text>
+<text x="1160" y="726" class="nm">Bouteilles H₂</text>
+<text x="1160" y="752" class="vl" id="tH2" style="fill:#1E7A38;font-size:22px">—</text>
+<text x="1160" y="772" class="sb" id="tH2S">24 kg · 300 bar</text>
+<text x="1295" y="726" class="nm">Pile H₂</text>
+<text x="1295" y="752" class="vl" id="tFc" style="fill:#1E7A38;font-size:22px">—</text>
+<text x="1295" y="772" class="sb" id="tFcS"></text>
+</g>
+</svg>
+</div>
+
+<div class="cards" id="cards"></div>
+<div class="day" id="day"></div>
+
+<script>
+(function () {
+  'use strict';
+  /* Source des données : le même data.json que la page de monitoring (branche "data", mis à jour chaque minute).
+     Pour pointer ailleurs : définir window.MONITORING_SRC avant ce script, ou ajouter ?src=URL à l'adresse. */
+  var REPO = 'monitoringog/chalets3-k7q2m9';
+  var q = new URLSearchParams(location.search).get('src');
+  var SOURCES = [q || window.MONITORING_SRC,
+    'https://raw.githubusercontent.com/' + REPO + '/data/data.json',
+    'https://raw.githubusercontent.com/' + REPO + '/main/data.json',
+    'data.json'].filter(Boolean);
+  var NS = 'http://www.w3.org/2000/svg';
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* Chaque flux : un tracé, une couleur. Le tracé est dessiné dans le sens "positif" du flux. */
+  var FLOWS = {
+    pv:   { d: 'M720 358 V468', c: '#F0A500' },                                                                  /* toit -> tableau */
+    grid: { d: 'M110 700 V730 Q110 742 122 742 H638 Q650 742 650 730 V527 Q650 515 662 515 H698', c: '#8A63D2' }, /* réseau -> tableau (soutirage) */
+    load: { d: 'M698 485 H482 Q470 485 470 497 V546', c: '#51606E' },                                            /* tableau -> bureaux */
+    bat:  { d: 'M720 532 V590', c: '#2478C8' },                                                                  /* tableau -> batterie (charge) */
+    ely:  { d: 'M742 515 H1013 Q1025 515 1025 527 V568', c: '#2FA84F' },                                         /* tableau -> électrolyseur */
+    fc:   { d: 'M1295 578 V497 Q1295 485 1283 485 H742', c: '#2FA84F' },                                         /* pile -> tableau */
+    h2a:  { d: 'M1062 650 H1106', c: '#2FA84F' },                                                                /* électrolyseur -> bouteilles */
+    h2b:  { d: 'M1214 650 H1258', c: '#2FA84F' }                                                                 /* bouteilles -> pile */
+  };
+  var host = $('flows');
+  Object.keys(FLOWS).forEach(function (k) {
+    var f = FLOWS[k];
+    ['tr', 'fl'].forEach(function (cls) {
+      var p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', f.d); p.setAttribute('class', cls); p.style.stroke = f.c;
+      host.appendChild(p); f[cls] = p;
+    });
+  });
+  var bottles = $('bottles'), levels = [];
+  [1116, 1140, 1164, 1188].forEach(function (x) {
+    var b = document.createElementNS(NS, 'rect');
+    b.setAttribute('x', x); b.setAttribute('y', 610); b.setAttribute('width', 18); b.setAttribute('height', 84); b.setAttribute('rx', 9);
+    b.setAttribute('class', 'ln'); b.style.cssText = 'fill:#E3F4E7;stroke:#1E7A38;stroke-width:2'; bottles.appendChild(b);
+    var l = document.createElementNS(NS, 'rect');
+    l.setAttribute('x', x + 2); l.setAttribute('y', 612); l.setAttribute('width', 14); l.setAttribute('height', 80); l.setAttribute('rx', 7);
+    l.setAttribute('fill', '#2FA84F'); l.setAttribute('class', 'lv'); l.style.transform = 'scaleY(0)'; bottles.appendChild(l); levels.push(l);
+  });
+
+  var z = function (v) { return (v === null || v === undefined || isNaN(v)) ? 0 : +v; };
+  var has = function (v) { return v !== null && v !== undefined && !isNaN(v); };
+  var num = function (v, d) { return (Math.round(v * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d).replace('.', ','); };
+  var kw = function (v) { var a = Math.abs(v); return a < 0.05 ? '0 kW' : num(a, a < 10 ? 1 : 0) + ' kW'; };
+  var kwh = function (v) { return num(v, v < 100 ? 1 : 0) + ' kWh'; };
+
+  /* Épaisseur selon la puissance (racine carrée : les petits flux restent visibles), points qui avancent dans le sens du flux. */
+  function setFlow(k, value, reverse) {
+    var f = FLOWS[k], a = Math.abs(value), on = a > 0.05;
+    var w = on ? 5 + 16 * Math.sqrt(Math.min(a, 40) / 40) : 3;
+    f.tr.style.strokeWidth = w + 'px'; f.tr.style.opacity = on ? 0.28 : 0.3;
+    f.fl.style.strokeWidth = w + 'px'; f.fl.style.opacity = on ? 1 : 0;
+    var dash = w * 0.9, gap = w * 1.6 + 8;
+    f.fl.style.strokeDasharray = dash + ' ' + gap;
+    f.fl.style.setProperty('--p', -(dash + gap) + 'px');
+    f.fl.style.animationDuration = Math.max(0.35, 1.1 - a * 0.02) + 's';
+    f.fl.style.animationDirection = reverse ? 'reverse' : 'normal';
+  }
+
+  var ELY = { 20: 'En production', 10: 'En attente', 0: 'Démarrage', 30: 'Maintenance' };
+  var FC = { 4: 'En marche', 2: 'En veille', 0: "À l'arrêt", 8: "À l'arrêt", 1: 'Défaut' };
+
+  function render(D) {
+    var L = D.live || {};
+    var pv = Math.max(z(L.pv), 0), load = Math.max(z(L.load), 0), ely = Math.max(z(L.h2), 0);
+    var grid = z(L.grid);          /* > 0 soutirage, < 0 injection */
+    var bat = z(L.bat);            /* > 0 charge, < 0 décharge */
+    var fc = Math.max(z(L.fc), 0);
+    setFlow('pv', pv, false);
+    setFlow('grid', grid, grid < 0);
+    setFlow('load', load, false);
+    setFlow('bat', bat, bat < 0);
+    setFlow('ely', ely, false);
+    setFlow('fc', fc, false);
+    setFlow('h2a', L.ely_state === 20 ? Math.max(ely, 0.5) : 0, false);
+    setFlow('h2b', L.fc_state === 4 ? Math.max(fc, 0.5) : 0, false);
+
+    var soc = has(L.bat_soc) ? L.bat_soc * 100 : null, h2 = has(L.h2_soc) ? L.h2_soc * 100 : null;
+    $('lvBat').style.transform = 'scaleY(' + (soc === null ? 0 : Math.max(0, Math.min(1, soc / 100))) + ')';
+    levels.forEach(function (l) { l.style.transform = 'scaleY(' + (h2 === null ? 0 : Math.max(0, Math.min(1, h2 / 100))) + ')'; });
+    $('sun').style.opacity = pv > 0.05 ? 1 : 0.22;
+
+    var gridTxt = Math.abs(grid) < 0.05 ? 'Équilibre' : (grid < 0 ? 'Injection ' : 'Soutirage ') + kw(grid);
+    var batS = Math.abs(bat) < 0.05 ? 'au repos' : (bat > 0 ? 'charge ' : 'décharge ') + kw(bat);
+    var elyS = has(L.ely_state) ? (L.ely_state < 0 ? 'Défaut' : (ELY[L.ely_state] || '')) : '';
+    var fcS = has(L.fc_state) ? (FC[L.fc_state] || '') : '';
+    var socT = soc === null ? '—' : num(soc, 0) + ' %';
+    var h2T = h2 === null ? '—' : num(h2, h2 < 10 ? 1 : 0) + ' %';
+    var h2S = has(L.pressure) ? Math.round(L.pressure) + ' bar · 24 kg max' : '24 kg · 300 bar';
+    $('tPv').textContent = kw(pv); $('tGrid').textContent = gridTxt; $('tLoad').textContent = kw(load);
+    $('tBat').textContent = socT; $('tBatS').textContent = batS;
+    $('tEly').textContent = kw(ely); $('tElyS').textContent = elyS;
+    $('tH2').textContent = h2T; $('tH2S').textContent = h2S;
+    $('tFc').textContent = kw(fc); $('tFcS').textContent = fcS;
+
+    var cards = [
+      ['Panneaux solaires', kw(pv), '43,7 kWc', '--sun'],
+      ['Réseau', kw(grid), (Math.abs(grid) < 0.05 ? 'Équilibre' : grid < 0 ? 'Injection' : 'Soutirage') + ' · 100 A', '--grid'],
+      ['Bureaux', kw(load), 'PAC comprise', '--load'],
+      ['Batterie', socT, batS, '--bat'],
+      ['Électrolyseur', kw(ely), elyS, '--h2'],
+      ['Bouteilles H₂', h2T, h2S, '--h2'],
+      ['Pile H₂', kw(fc), fcS, '--h2']
+    ];
+    var box = $('cards'); box.textContent = '';
+    cards.forEach(function (c) {
+      var d = document.createElement('div'); d.className = 'card'; d.style.setProperty('--c', 'var(' + c[3] + ')');
+      ['b', 'strong', 'small'].forEach(function (t, i) { var e = document.createElement(t); e.textContent = c[i]; d.appendChild(e); });
+      box.appendChild(d);
+    });
+
+    /* Contrôle de cohérence : ce qui est fourni moins ce qui est absorbé, d'après les mesures. */
+    var supplied = pv + Math.max(grid, 0) + Math.max(-bat, 0) + fc;
+    var absorbed = load + ely + Math.max(bat, 0) + Math.max(-grid, 0);
+    var delta = supplied - absorbed, g = $('gap');
+    if (Math.abs(delta) > 0.2) { g.style.display = 'inline-block'; g.textContent = 'Écart de bilan : ' + (delta > 0 ? '+' : '−') + kw(delta) + ' (fourni ' + kw(supplied) + ', absorbé ' + kw(absorbed) + ')'; }
+    else g.style.display = 'none';
+
+    var t = L.time ? new Date(L.time) : null, age = t ? (Date.now() - t.getTime()) / 60000 : 999, st = $('stamp');
+    st.textContent = t ? 'Mesure de ' + t.toLocaleTimeString('fr-CH', { hour: '2-digit', minute: '2-digit' }) + (age > 10 ? ' · données anciennes (' + Math.round(age) + ' min)' : '') : 'Heure de mesure inconnue';
+    st.className = age > 10 ? 'stale' : '';
+    if (D.site) { $('site').textContent = D.site; }
+
+    var S = D.periods && D.periods.jour && D.periods.jour.summary, day = $('day');
+    day.textContent = '';
+    if (S) {
+      var parts = [['Aujourd’hui', ''], ['Solaire ', kwh(z(S.pv))], ['Consommation ', kwh(z(S.load))], ['Électrolyseur ', kwh(z(S.h2))],
+        ['Soutiré au réseau ', kwh(z(S.imp))], ['Injecté ', kwh(z(S.exp))], ['Autonomie ', num(z(S.autonomie), 1) + ' %']];
+      parts.forEach(function (p, i) {
+        if (i) day.appendChild(document.createTextNode(i === 1 ? ' : ' : ' · '));
+        day.appendChild(document.createTextNode(p[0]));
+        if (p[1]) { var b = document.createElement('b'); b.textContent = p[1]; day.appendChild(b); }
+      });
+    }
+  }
+
+  function load(i) {
+    i = i || 0;
+    if (i >= SOURCES.length) { $('stamp').textContent = 'Données indisponibles'; $('stamp').className = 'stale'; return; }
+    var u = SOURCES[i] + (SOURCES[i].indexOf('?') < 0 ? '?' : '&') + 't=' + Math.floor(Date.now() / 60000);
+    fetch(u, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(render)
+      .catch(function () { load(i + 1); });
+  }
+  /* Sur un écran étroit, le dessin défile : on l'ouvre centré sur le bâtiment. */
+  var sc = document.querySelector('.scene');
+  if (sc && sc.scrollWidth > sc.clientWidth) sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) * 0.42;
+  load();
+  setInterval(load, 60000);
+})();
+</script>
+</body>
+</html>
