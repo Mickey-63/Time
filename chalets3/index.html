@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Chalets 3 · flux d'énergie</title>
 <style>
-:root{--ink:#17324D;--muted:#54616D;--bg:#F2F7FB;--line:#2A5C8F;--sun:#F0A500;--grid:#8A63D2;--bat:#2478C8;--h2:#2FA84F;--load:#51606E}
+:root{--ink:#17324D;--muted:#54616D;--bg:#F2F7FB;--line:#2A5C8F;--sun:#F0A500;--grid:#8A63D2;--bat:#2478C8;--h2:#2FA84F;--gas:#0FA3B1;--load:#51606E}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;padding:16px 20px 4px}
@@ -48,7 +48,8 @@ svg text{font-family:inherit;fill:var(--ink)}
 <span><i style="background:var(--sun)"></i>Solaire</span>
 <span><i style="background:var(--grid)"></i>Réseau</span>
 <span><i style="background:var(--bat)"></i>Supercondensateurs</span>
-<span><i style="background:var(--h2)"></i>Hydrogène</span>
+<span><i style="background:var(--h2)"></i>Électrolyseur et pile</span>
+<span><i style="background:var(--gas)"></i>Hydrogène (gaz)</span>
 <span><i style="background:var(--load)"></i>Consommation</span>
 </div>
 
@@ -129,12 +130,13 @@ svg text{font-family:inherit;fill:var(--ink)}
 <text x="30" y="402" class="vl" id="tGrid" style="fill:#6B45C0;font-size:22px">—</text>
 <text x="30" y="422" class="sb">100 A</text>
 
-<text x="237" y="612" class="nm" text-anchor="middle">PAC</text>
+<text x="237" y="594" class="nm" text-anchor="middle">PAC</text>
+<text x="237" y="612" class="sb" text-anchor="middle" id="tPac" style="fill:#3E4B58;font-weight:600">mesure à venir</text>
 <text x="237" y="628" class="sb" text-anchor="middle">38 kW</text>
 
 <text x="320" y="440" class="nm">Bureaux</text>
 <text x="320" y="470" class="vl" id="tLoad" style="fill:#3E4B58">—</text>
-<text x="320" y="490" class="sb">200 m², PAC comprise</text>
+<text x="320" y="490" class="sb" id="tLoadS">200 m², PAC comprise</text>
 
 <text x="752" y="442" class="sb">Onduleurs PV</text>
 <text x="752" y="468" class="sb">Tableau</text>
@@ -146,6 +148,7 @@ svg text{font-family:inherit;fill:var(--ink)}
 
 <text x="1128" y="552" class="sb">Local technique extérieur</text>
 <text x="976" y="622" class="sb">24 kWh</text>
+<text x="1160" y="634" class="sb" text-anchor="middle">H₂</text>
 
 <g text-anchor="middle">
 <text x="940" y="726" class="nm">Supercap</text>
@@ -184,13 +187,13 @@ svg text{font-family:inherit;fill:var(--ink)}
   /* Chaque flux : un tracé, une couleur. Le tracé est dessiné dans le sens "positif" du flux. */
   var FLOWS = {
     pv:   { d: 'M720 358 V468', c: '#F0A500' },                                                                  /* toit -> tableau */
-    grid: { d: 'M110 700 V730 Q110 742 122 742 H638 Q650 742 650 730 V527 Q650 515 662 515 H698', c: '#8A63D2' }, /* réseau -> tableau (soutirage) */
-    load: { d: 'M698 485 H482 Q470 485 470 497 V546', c: '#51606E' },                                            /* tableau -> bureaux */
+    grid: { d: 'M110 700 V730 Q110 742 122 742 H638 Q650 742 650 730 V542 Q650 530 662 530 H698', c: '#8A63D2' }, /* réseau -> tableau (soutirage) */
+    load: { d: 'M698 482 H482 Q470 482 470 494 V546', c: '#51606E' },
+    pac:  { d: 'M698 506 H612 Q600 506 600 518 V710 Q600 722 588 722 H249 Q237 722 237 710 V700', c: '#51606E' },              /* tableau -> PAC */                                            /* tableau -> bureaux */
     bat:  { d: 'M742 534 H930 Q942 534 942 546 V598', c: '#2478C8' },                                                                  /* tableau -> supercondensateurs (charge) */
     ely:  { d: 'M742 508 H1050 Q1062 508 1062 520 V588', c: '#2FA84F' },                                         /* tableau -> électrolyseur */
     fc:   { d: 'M1108 588 V494 Q1108 482 1096 482 H742', c: '#2FA84F' },                                         /* pile -> tableau */
-    h2a:  { d: 'M1062 686 H1188', c: '#2FA84F', top: true },                                                                /* électrolyseur -> bouteilles */
-    h2b:  { d: 'M1188 645 H1132', c: '#2FA84F', top: true }                                                                 /* bouteilles -> pile */
+    h2:   { d: 'M1132 645 H1188', c: '#0FA3B1', top: true }                                                         /* armoire <-> bouteilles : électrolyse vers les bouteilles, ou bouteilles vers la pile */
   };
     Object.keys(FLOWS).forEach(function (k) {
     var f = FLOWS[k];
@@ -240,12 +243,16 @@ svg text{font-family:inherit;fill:var(--ink)}
     var fc = Math.max(z(L.fc), 0);
     setFlow('pv', pv, false);
     setFlow('grid', grid, grid < 0);
-    setFlow('load', load, false);
     setFlow('bat', bat, bat < 0);
     setFlow('ely', ely, false);
     setFlow('fc', fc, false);
-    setFlow('h2a', L.ely_state === 20 ? Math.max(ely, 0.5) : 0, false);
-    setFlow('h2b', L.fc_state === 4 ? Math.max(fc, 0.5) : 0, false);
+    /* Hydrogène : un seul tuyau, dans un sens quand l'électrolyseur produit, dans l'autre quand la pile tourne. */
+    var toPile = L.fc_state === 4, toBottles = !toPile && L.ely_state === 20;
+    setFlow('h2', toPile ? Math.max(fc, 0.5) : toBottles ? Math.max(ely, 0.5) : 0, toPile);
+    /* PAC : attend un champ live.pac (kW) et, en option, live.pac_mode ('chaud' ou 'froid'). Sans ce champ, le trait reste au repos. */
+    var pac = has(L.pac) ? Math.max(z(L.pac), 0) : null;
+    setFlow('pac', pac === null ? 0 : pac, false);
+    setFlow('load', pac === null ? load : Math.max(load - pac, 0), false);
 
     var soc = has(L.bat_soc) ? L.bat_soc * 100 : null, h2 = has(L.h2_soc) ? L.h2_soc * 100 : null;
     $('lvBat').style.transform = 'scaleY(' + (soc === null ? 0 : Math.max(0, Math.min(1, soc / 100))) + ')';
@@ -259,7 +266,10 @@ svg text{font-family:inherit;fill:var(--ink)}
     var socT = soc === null ? '—' : num(soc, 0) + ' %';
     var h2T = h2 === null ? '—' : num(h2, h2 < 10 ? 1 : 0) + ' %';
     var h2S = has(L.pressure) ? Math.round(L.pressure) + ' bar · 24 kg max' : '24 kg · 300 bar';
-    $('tPv').textContent = kw(pv); $('tGrid').textContent = gridTxt; $('tLoad').textContent = kw(load);
+    var bur = pac === null ? load : Math.max(load - pac, 0);
+    var pacT = pac === null ? 'mesure à venir' : kw(pac) + (L.pac_mode ? ' · ' + L.pac_mode : '');
+    $('tPv').textContent = kw(pv); $('tGrid').textContent = gridTxt; $('tLoad').textContent = kw(bur);
+    $('tLoadS').textContent = pac === null ? '200 m², PAC comprise' : '200 m², hors PAC'; $('tPac').textContent = pacT;
     $('tBat').textContent = socT; $('tBatS').textContent = batS;
     $('tEly').textContent = kw(ely); $('tElyS').textContent = elyS;
     $('tH2').textContent = h2T; $('tH2S').textContent = h2S;
@@ -268,7 +278,8 @@ svg text{font-family:inherit;fill:var(--ink)}
     var cards = [
       ['Panneaux solaires', kw(pv), '43,7 kWc', '--sun'],
       ['Réseau', kw(grid), (Math.abs(grid) < 0.05 ? 'Équilibre' : grid < 0 ? 'Injection' : 'Soutirage') + ' · 100 A', '--grid'],
-      ['Bureaux', kw(load), 'PAC comprise', '--load'],
+      ['Bureaux', kw(bur), pac === null ? 'PAC comprise' : 'hors PAC', '--load'],
+      ['PAC', pac === null ? '—' : kw(pac), pac === null ? 'mesure à venir' : (L.pac_mode || '38 kW'), '--load'],
       ['Supercondensateurs', socT, batS, '--bat'],
       ['Électrolyseur', kw(ely), elyS, '--h2'],
       ['Bouteilles H₂', h2T, h2S, '--h2'],
